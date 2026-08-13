@@ -81,6 +81,10 @@ class TrackStep:
     scalar: float
     node_type: str
     recovered: bool
+    cluster_id: int = -1   # join key to the pruned-graph node ("node_type", cluster_id).
+                           # Within-timestep only: cluster ids are re-drawn every
+                           # timestep (topology.py:225-261), so this must never be
+                           # used to equate nodes across time.
 
 
 @dataclass
@@ -93,7 +97,7 @@ class FeatureTrack:
 def _step(feature: Feature, recovered: bool) -> TrackStep:
     return TrackStep(time=feature.time, lon=feature.lon, lat=feature.lat,
                      scalar=feature.scalar, node_type=feature.node_type,
-                     recovered=recovered)
+                     recovered=recovered, cluster_id=feature.cluster_id)
 
 
 def _strong(features):
@@ -219,9 +223,10 @@ def feature_tracks_to_dataframe(tracks) -> pd.DataFrame:
     for tr in tracks:
         for s in tr.steps:
             rows.append({"track_id": tr.track_id, "time": s.time, "lon": s.lon, "lat": s.lat,
-                             "scalar": s.scalar, "node_type": s.node_type, "recovered": s.recovered})
+                             "scalar": s.scalar, "node_type": s.node_type,
+                             "recovered": s.recovered, "cluster_id": s.cluster_id})
     return pd.DataFrame(rows, columns=["track_id", "time", "lon", "lat", "scalar",
-                                       "node_type", "recovered"])
+                                       "node_type", "recovered", "cluster_id"])
 
 
 def phase_velocity(track, dt_hours: float) -> float:
