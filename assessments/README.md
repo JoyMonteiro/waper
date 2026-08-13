@@ -47,3 +47,6 @@ out" item here so nobody has to read the full daily history to avoid a known dea
 ## Index
 
 - [2026-08-07](2026-08-07.md) — baseline carry-forward: what we believe entering this log
+- [2026-08-13](2026-08-13.md) — §0.1 pre-registration for graph-native group tracking (no
+  fresh identification/tracking judgement; dispersion arithmetic, decidability check,
+  failure branches, named holdout)
