@@ -159,9 +159,12 @@ def main():
                 "n_nodes": len(path),
                 "n_max": sum(1 for x in species if x == "max"),
                 "n_min": sum(1 for x in species if x == "min"),
-                "spacing_deg_median": float(np.median(spacing_deg)) if len(spacing_deg) else float("nan"),
-                "spacing_deg_min": float(spacing_deg.min()) if len(spacing_deg) else float("nan"),
-                "spacing_deg_max": float(spacing_deg.max()) if len(spacing_deg) else float("nan"),
+                "spacing_deg_median": (float(np.median(spacing_deg))
+                                       if len(spacing_deg) else float("nan")),
+                "spacing_deg_min": (float(spacing_deg.min())
+                                    if len(spacing_deg) else float("nan")),
+                "spacing_deg_max": (float(spacing_deg.max())
+                                    if len(spacing_deg) else float("nan")),
                 "width_deg": width_deg,
                 "arc_km": float(arc[-1]),
                 "jaccard_prev": jac, "n_attached": n_attached,
