@@ -46,3 +46,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 ## Index
 
 - [2026-03-21 — Audit of pre-existing sweeps + next-step plan](2026-03-21-initial-audit.md)
+- [2026-08-13 — §0.2 spine probe (graph-native group tracking)](2026-08-13-spine-probe.md)
