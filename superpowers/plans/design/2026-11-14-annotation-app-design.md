@@ -72,7 +72,7 @@ benchmark toward either tracker.
   - `validation.nc` SH;
   - `event_winds_abs_1.nc`.
 - **Repo conventions:** test-first; `ruff check .` and `mypy waper` clean; run `pytest`
-  directly; numpy-style docstrings, which the ruff `D` gate enforces.
+  directly; Google-style docstrings (`Args:` / `Returns:`), which the ruff `D` gate enforces.
 
 ## 4. Design
 
@@ -142,9 +142,11 @@ can be reproduced and cannot be re-drawn after viewing.
   variable, start, end, hemisphere, split (`dev` or `holdout`), role (`gold`, `seeded`, `audit`)
   and cadence. Window ids are stable keys in every label file.
 - **Seeds:** on first open of a non-gold window, run `Waper.identify_rwps()` over the window's
-  frames using a named `WaperConfig` YAML. Save the result with `save_catalogue` next to the
-  labels, adding `time0` and `dt_hours` to `meta` so frame index maps to timestamp. Later opens
-  reuse the cached catalogue. The config hash is recorded with the seeds.
+  frames using a named `WaperConfig` YAML. Cache only the `rwps` table (`extract_rwps`) plus a
+  `meta.json` with `time0`, `dt_hours`, `hemisphere` and the config hash, so frame index maps to
+  timestamp. Later opens reuse the cache. *(Amended while planning: `save_catalogue` also
+  extracts the tracking tables and so would require running the legacy tracker, which seeds do
+  not need.)*
 
 ### 4.5 Holdout lock (`waper/annotation/windows.py`)
 
