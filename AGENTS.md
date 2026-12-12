@@ -13,9 +13,11 @@ proposing changes.
   It supersedes Design A (`graph_native_group_tracking_plan.md`), Design B
   (`union_graph_group_tracking_plan.md`) and `implementation/2026-08-13-graph-native-group-tracking.md`.
   Do not work from those.
-- **Done:** Task 0.1 (`assessments/2026-11-14.md` and the register changes).
-- **Next:** Task 0.2. Its handoff is
-  `superpowers/plans/implementation/2026-12-12-task-0.2-handoff.md`.
+- **Done:** Phase 0 and Gate G0 (passed 2026-12-12; `monogenic` stays the default). Logs:
+  `datasets/experiments/2026-12-12-{envelope-marker-probe,data-audit,gate-g0}.md`.
+- **Waiting on Joy:** the verdict on the Task 0.3 figures, and what replaces the March 2024
+  holdout (`validation.nc` has no March; see the data-audit log).
+- **Next:** Phase 1 (synthetic test bed, legacy scorecard, Gate G1).
 - **Can run in parallel, in its own worktree:** the packet annotation app,
   `superpowers/plans/implementation/2026-11-14-annotation-app.md`. It is needed only at
   Phase 4.3 and touches different files from Phases 0–1.
