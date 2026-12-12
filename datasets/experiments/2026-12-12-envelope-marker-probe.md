@@ -121,7 +121,33 @@ Full table: `part_c_summary.csv`.
   (plan §3.4, `assessments/2026-11-14.md`) is not supported: it is the grid spacing. Not edited
   here; flagged for Joy.
 
+## Task 0.3 — the two tracks to inspect (figures for Joy; no verdict here)
+
+Figures: `datasets/figures/2026-12-12-marker-track-figures/` (`hovmoller.png`,
+`maps_{monogenic,zonal}.png`, `atlantic_{monogenic,zonal}.png`), from
+`python scripts/fig_marker_tracks.py datasets/forecast_bust_hourly.nc
+datasets/figures/2026-12-12-envelope-marker-probe/tracks.csv datasets/figures/2026-12-12-marker-track-figures`.
+Tracks are R5, `plan_h5_f14`. What the figures show, stated as observations; whether each is
+one packet is Joy's call and goes into `assessments/`.
+
+- **The long Eurasian track.** Monogenic track 4: 168 h, 31°E 43°N (Apr 12) → 129°E 35°N
+  (Apr 18), +13.0 m/s, latitude range 35–63°N. Zonal track 0: 151 h, 39°E → 111°E, +10.3 m/s,
+  ends Apr 18 06Z. On the daily maps both follow one region of high E that moves from the
+  Black Sea across Siberia to China. Points to check: (a) on Apr 14–15 that region stretches
+  north–south over western Siberia and the marker moves from its southern to its eastern part;
+  (b) the zonal track makes a short excursion to about 63°N near 100°E on Apr 17–18 and comes
+  back, the kind of hop between two maxima that the step statistics cannot see; (c) in the
+  Hovmöller the track's slope is close to that of the v phase lines it sits on, so whether it
+  moves at group or phase speed is not settled by eye.
+- **The Atlantic marker.** The 11-14 single marker (303°E → 355°E, ending Apr 14 ~15Z) is
+  not reproduced: at R5 the monogenic field gives track 9 (311–316°E, Apr 12 13Z – 13 18Z),
+  then track 11 (336°E → 0°E, Apr 13 19Z – 15 01Z), and from Apr 14 12Z a new track 13 west of
+  it (313°E 48°N → 323°E 35°N, Apr 14 07Z – 15 19Z). On the 6-hourly maps, 9 and 11 lie in
+  one elongated region of high E whose maximum moves about 20° downstream in a few hours; the
+  ±8° linker gate breaks the track there. Track 11 ends over Europe on Apr 15 ~01Z while E there
+  stays elevated. The zonal field shows the same sequence: track 5 (298°E → 320°E, Apr 12–13), then 7
+  (342°E → 357°E, Apr 13–14), then 9 appearing to the west (297°E → 308°E, Apr 14–16).
+
 ## Next
 
-Task 0.3 (maps and Hovmöller of the 168 h track and the Atlantic marker, from `tracks.csv`),
-Task 0.4 (data audit), Gate G0.
+Joy's reading of the Task 0.3 figures (into `assessments/`); Task 0.4 (data audit); Gate G0.
