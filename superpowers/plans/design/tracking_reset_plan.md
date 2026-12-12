@@ -783,7 +783,7 @@ and `mypy waper` before each commit. Effort figures are rough.
 ### Phase 0 — ground truth about the starting point (≈ 2 days)
 
 - **0.1** Record this decision: new `assessments/2026-11-14.md` (verdict, the three causes of
-  §2.2, the probe table of §3.4) and the register changes of §8. Requires Joy's approval of §9.
+  §2.2, the probe table of §3.4) and the register changes of §8. Requires Joy's approval of §9. *Done 2026-12-12.*
 - **0.2** Turn the three probes (`scripts/diag_envelope_marker_probe.py`,
   `scripts/diag_tilt_probe.py`, `scripts/diag_monogenic_marker_probe.py`) into one logged
   experiment: lint-clean, area-average instead of subsample, T21 smoothing, both amplitude
@@ -891,7 +891,7 @@ handoffs; anatomy tables round-trip. The C6 flag decision is Joy's, on the measu
 
 ## 8. Changes to the do-not-retry register
 
-Proposed wording, to be entered at Task 0.1 once approved.
+Entered in `assessments/README.md` at Task 0.1 (2026-12-12).
 
 **New rows.**
 
