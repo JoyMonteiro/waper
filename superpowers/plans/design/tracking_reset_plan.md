@@ -1,6 +1,7 @@
 # Tracking Reset — Critical Assessment and Implementation Plan
 
-> **Status:** proposed 2026-11-14, awaiting Joy's approval of §9 before any code is written.
+> **Status:** proposed and approved 2026-11-14 (§9 records the decisions); amplitude-field
+> choices amended 2026-12-12 (§3.6, §4.2, §4.3).
 > **Audience:** Joy (decisions in §9) and the implementing model (everything else). Written to
 > be executed cold: every claim about the code cites a file, every number cites its log.
 > **Supersedes, if approved:** `graph_native_group_tracking_plan.md` (Design A),
@@ -256,9 +257,9 @@ indicative only; the 27.5% vs 7.4% is the robust number.
 two-dimensional generalisation of the Hilbert transform (Felsberg & Sommer 2001). For a field
 `f` it yields two quadrature components instead of one, and the local amplitude
 `E = sqrt(f² + R₁f² + R₂f²)` equals the true envelope for a locally plane wave of *any*
-orientation. On the sphere, with `spharm`: band-pass `f` in total wavenumber n; form
+orientation. On the sphere (SHTns; the probes used `spharm`): band-pass `f` in total wavenumber n; form
 `χ_nm = f_nm / sqrt(n(n+1))`; take its gradient `(g_λ, g_φ)` on the unit sphere
-(`Spharmt.getgrad`); then `E = sqrt(f_b² + g_λ² + g_φ²)`. About 15 lines. It needs only `v`, no
+(`synth_grad`); then `E = sqrt(f_b² + g_λ² + g_φ²)`. About 15 lines. It needs only `v`, no
 background flow, and no choice of direction. As a by-product `atan2(g_φ, g_λ)` is the local
 wavevector orientation, i.e. a per-pixel tilt estimate.
 
@@ -297,6 +298,32 @@ sensible local energy but its orientation is not meaningful there. (d) The trans
 global field. Hemisphere-only files are handled by even reflection, as `t21_truncate` already
 does; the global files now on disk need nothing. (e) The total-wavenumber band (probe: n = 4–24
 at T42) is a new parameter and is calibrated on the synthetic suite, not on real cases.
+
+**Example outputs and the polar cut (2026-12-12).** `scripts/diag_riesz_examples.py` renders the
+monogenic and zonal envelopes side by side (synthetic tilted packets; NH maps and Hovmöllers for
+April 12–18 2011 only, so the G0 windows stay unseen), now computed with SHTns. Joy reviewed
+the figures and confirmed `monogenic` as the default going into G0 (the G0 flip rule below is
+unchanged). Findings:
+
+- Synthetic, true peak 30 m/s: monogenic 29.7 at axis tilts 0°, 30° and 60°; zonal 27.2, 24.1,
+  19.4 (the last broken into zonal bands). On real data the share of strong extrema with
+  E/|v| < 0.5 is 4.9% (monogenic) vs 24.6% (zonal), with 1° area-averaged input.
+- *Residual phase ripple.* The monogenic envelope keeps some carrier structure on real data:
+  streaks parallel to phase lines in the Hovmöller. Share of envelope variance at zonal
+  wavenumber ≥ 12 along 35–65°N: zonal 0.4%, monogenic n = 4–24 3.0%, n = 4–15 1.3%, n = 6–12
+  1.1%; a synthetic plane-wave packet gives 0.4%, so the ripple comes from curved, short-crested
+  real troughs, not the code. Narrowing the band cuts it but also the amplitude. Marker
+  smoothing should remove most of it; the check that could fail is that monogenic markers on S01
+  move at c_g and not c_p (scored at G2).
+- *Polar spikes.* `v` is a vector component, so flow across the pole appears as spokes
+  (v = U cos(λ − λ₀) on every small circle round the pole). The zonal band k ≥ 3 removes them;
+  the isotropic band does not, and E is spuriously high at 75–85°N. Removing the input poleward
+  of 80°N changes E at 70–75°N by 0.4 m/s median (max 3.6 m/s, against a typical E of 17 m/s),
+  and at 50–65°N by 0.1 m/s. **Decision (Joy, 2026-12-12): no markers and no basin pixels poleward
+  of 75° (`marker_lat_max`, §4.2 C2, §4.3); no input taper is needed.** The cut does not depend on the grid
+  (regridding to HEALPix would leave the spokes in place); a true scalar such as eddy
+  streamfunction or geopotential would remove it, and caveat (b) with it, but no file in
+  `datasets/` has `u` or `z`.
 
 ---
 
@@ -348,18 +375,26 @@ class AmplitudeField(Protocol):
 Implementations: `Monogenic(total_wavenumbers=(4, 24), truncation=42)` — default (§3.6);
 `ZiminZonal(wavenumbers=(3, 11))` — comparison row, kept for literature comparability;
 `PeakHold(lon_window_km, lat_window_km)` — second comparison, evaluated in Phase 5. `Monogenic`
-also returns the local orientation field. It requires `spharm`, which therefore becomes a
-dependency of the packets module (tests skip without it, as the T21 tests do now). Smoothing is a separate
+also returns the local orientation field. Its backend is **SHTns** (Joy, 2026-12-12, for
+speed: all of April 12–18 2011 hourly in about 20 s). SHTns is not on conda-forge; it is a pip
+source build against FFTW (`conda install -c conda-forge fftw`, then `pip install shtns`), so it
+is an optional dependency of the packets module and tests skip without it, as the T21 tests do
+now. The promoted `t21_truncate` moves to SHTns too, checked against the `spharm` output on the
+existing `tests/test_method_comparison.py` cases, so one transform library serves both. Smoothing is a separate
 function applied to any field: `smooth(E, spatial="t21" | "gaussian", hours=24)`. T21 needs a
-global or reflected field and `spharm`; the Gaussian fallback (σ ≈ 800 km, constant in km, so
-the longitude width grows with latitude) must exist because `spharm` is optional
+global or reflected field and SHTns; the Gaussian fallback (σ ≈ 800 km, constant in km, so
+the longitude width grows with latitude) must exist because SHTns is optional
 (`tests/test_method_comparison.py` already skips without it).
 
 **C2 — markers and basins (`markers.py`).** Per timestep, on the lat–lon grid with periodic
 longitude: sort pixels by descending E and union-find them (0-dimensional persistence of
 superlevel sets). A maximum survives as a **marker** if its persistence ≥ `h` and its value ≥
 `floor`. Each pixel with E ≥ `floor` is labelled with the marker of the component it joined:
-that labelling is the **basin** map. Pixels below `floor` are unlabelled. About 60 lines, no new
+that labelling is the **basin** map. Pixels below `floor` are unlabelled. Pixels poleward of `marker_lat_max` (75°, either
+hemisphere) are excluded before the union-find: they carry no marker and join no basin (§3.6,
+polar spikes). Letting them join basins would let the spurious polar ring of high E bridge two
+packets across the pole. Graph nodes there are reported unattached; packet extent still comes
+from the graph (C5), so a packet reaching high latitude keeps its footprint. About 60 lines, no new
 dependency; the probe script contains a working version of the marker half. Persistence is the
 one knob that controls splitting versus merging of neighbouring packets, and it is a topological
 simplification in the same spirit as the rest of WAPER.
@@ -426,6 +461,7 @@ existing method-comparison sweep both improve.
 | `marker_floor` | 14 m/s | Souders minimum WPA | **must be lowered for subtropical/WD work**; expose, do not hard-code |
 | `marker_persistence` (`h`) | 5 m/s | between the two probe settings | calibrate on synthetic S10 curve, then freeze |
 | `marker_persistence_keep` | `h/2` | hysteresis | — |
+| `marker_lat_max` | 75° (N and S) | polar spikes in the isotropic envelope, §3.6 | fixed (Joy, 2026-12-12) |
 | `link_vmax` | 60 m/s | above any published c_g | — |
 | `link_r0_km` | 500 | marker jitter allowance | — |
 | `max_gap_hours` | 12 | half the smoothing window | S07 characterises it |
@@ -933,6 +969,7 @@ as violating them).
   2024, global 0.25°, time coordinate `valid_time`, singleton `pressure_level`.
   `forecast_bust_hourly.nc`: all of April 2011, hourly, 0–90°N, 0.25°.
 - Environment (`/Users/joymonteiro/miniconda3/envs/waper`, Python 3.12): `spharm` 1.0.9 present;
+  SHTns 3.8 installed 2026-12-12 (pip build against conda-forge `fftw`);
   `scikit-image`, `hypothesis` and `anthropic` absent. Nothing in this plan requires them.
   `cdsapi` 0.7.7 was installed on 2026-11-14 for a climatology download that was then cancelled;
   it is unused.
