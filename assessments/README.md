@@ -49,4 +49,6 @@ out" item here so nobody has to read the full daily history to avoid a known dea
 - [2026-08-07](2026-08-07.md) — baseline carry-forward: what we believe entering this log
 - [2026-08-13](2026-08-13.md) — §0.1 pre-registration for graph-native group tracking (no
   fresh identification/tracking judgement; dispersion arithmetic, decidability check,
-  failure branches, named holdout)
+  failure branches, named holdout); **plus** the spine-probe review — the spine welds rather
+  than breaks, and the de-welded packet is a single crest–trough pair, so Design A's Task 4 is
+  not executable as written

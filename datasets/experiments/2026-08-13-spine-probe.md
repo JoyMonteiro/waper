@@ -125,6 +125,69 @@ not a c_g estimate and must not be quoted as one.
 [−0.544, 0.598] — small and roughly symmetric about zero, i.e. no large systematic crest/trough
 energy offset at this operating point.
 
+### Addendum — the de-welded cut (added later the same day, review pass)
+
+Every headline number above is pooled over all 271 spine-track × timestep rows, **including the
+welded ones**. Since the over-connection section establishes that a large share of those rows are
+welded, the pooled distributions are re-read here restricted to steps whose path is narrow enough
+to be one packet. Cut: `width_deg ≤ W`. **This cut was chosen after seeing the data and is a
+diagnostic proxy, not a physical definition** — hence three values of W plus a jump-gated variant,
+so the reader can see the conclusion does not depend on where the line is drawn.
+
+| population | rows | median Δs | Δs IQR | median width | median n_nodes | 4-param eligible |
+|---|---|---|---|---|---|---|
+| all (as above) | 271 | **24.07°** | [16.04, 34.09] | 79.2° | 4 | **44.3%** |
+| `width ≤ 120°` | 155 | **17.05°** | [13.54, 32.59] | 33.1° | **2** | **7.7%** |
+| `width ≤ 90°` | 141 | 17.05° | [13.54, 32.09] | 29.1° | 2 | 1.4% |
+| `width ≤ 60°` | 116 | 16.04° | [13.04, 27.33] | 25.6° | 2 | 0.0% |
+| `width ≤ 120°` ∧ `fp_jump ≤ 500 km` | 115 | 17.05° | [14.04, 31.59] | 29.1° | 2 | 5.2% |
+
+Node counts, split by the cut:
+
+| n_nodes | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all rows | 86 | 38 | 27 | 25 | 29 | 20 | 25 | 9 | 5 | 5 | 1 | 1 |
+| `width ≤ 120°` | 86 | 38 | 19 | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**Every step with n ≥ 8 is a welded step**, and 8 of the 25 n = 5 steps and 24 of the 29 n = 6
+steps are too. On the de-welded population the modal packet is a single crest–trough pair, the
+no-vertex fraction rises from 62.7% to **93.5%**, and `jaccard_prev` and `coverage` both sit at
+median 1.000 (churn is not the problem; there is almost nothing to churn).
+
+Predicted `c_g − c_p = 2βk²/(k²+l²)²`, `k = π/Δs`, at 45°N, for both candidate Δs, against the
+probe's `2·stderr = 0.2134 °/hr`:
+
+| Δs | l = 0 | l = k/2 | l = k | vs 2·stderr |
+|---|---|---|---|---|
+| 24.07° (pooled median) | **0.538 °/hr** | 0.344 | 0.135 | above at l = 0 and l = k/2 |
+| 17.05° (`width ≤ 120°` median) | **0.270 °/hr** | 0.173 | 0.068 | above only at l = 0 |
+| 13.54° (its p25) | 0.170 | 0.109 | 0.043 | below everywhere |
+
+Reproduction (from the same `/tmp/spine_probe.csv`):
+
+```python
+import pandas as pd
+df = pd.read_csv("/tmp/spine_probe.csv")
+for w in (1e9, 120, 90, 60):
+    d = df[df.width_deg <= w]
+    elig = ((d.n_nodes >= 5) & (d[["n_max", "n_min"]].min(axis=1) >= 2)).mean()
+    print(w, len(d), round(d.spacing_deg_median.median(), 2),
+          d.n_nodes.median(), f"{elig:.1%}")
+```
+
+Track-0 contiguity under the same cut: 56 of its 168 steps have `width ≤ 120°`, and the longest
+**contiguous** non-welded run is **16 hours**. Track starts, by footprint centroid: the only spine
+tracks beginning in the Atlantic sector (295–325°E) are id 5 (5 steps, t0–t4), id 10 (3 steps,
+304.5°E → 38.8°E in two hours) and id 11 (2 steps). The only object covering the Atlantic sector
+across the whole window is welded track 0.
+
+**What this changes.** The pooled Δs = 24.07° and the 44.3% eligibility are both artefacts of
+welding, and they push the two gates in opposite directions: pooled Δs makes criterion 1 look
+decidable, while the de-welded Δs makes it marginal-to-undecidable; and de-welded eligibility of
+1–8% falsifies §3.3's 4-parameter premise outright. §0.1 says "the measured Δs" without naming
+the population, so the pre-registration does not adjudicate this. Task 4 must report both and say
+so, not pick.
+
 ## Decisions
 
 - Δs, width, eligibility, coverage, Jaccard, and the 0.1067 °/hr stderr above are the inputs
@@ -145,3 +208,8 @@ energy offset at this operating point.
    premise outright), and freeze A §5's four bars. **Joy signs off.**
 2. Carry the over-connection numbers into A §5's criterion-3 evaluation. On this evidence the
    spine gate (Task 10) is at real risk, and that is exactly what the probe was for.
+3. **Superseded in part by the addendum above.** The review pass that produced the de-welded
+   cut concluded Task 4 cannot be executed as written — both of its inputs are measured on the
+   welded track, and the two candidate Δs populations render opposite verdicts. Judgement,
+   options and cost estimates: [`assessments/2026-08-13.md`](../../assessments/2026-08-13.md)
+   §"Spine probe review — the de-welded cut".
