@@ -15,6 +15,7 @@ from __future__ import annotations
 from os import PathLike
 from typing import Literal
 
+import numpy as np
 import xarray as xr
 
 Hemisphere = Literal["north", "south", "both"]
@@ -28,8 +29,13 @@ def load_v(
     end: str | None = None,
     coarsen: int | None = 4,
     variable: str = "v",
+    chunk_hours: int = 24,
 ) -> xr.DataArray:
-    """Return ``v`` as ``(time, latitude, longitude)``, lazily loaded.
+    """Return ``v`` as ``(time, latitude, longitude)``.
+
+    The hemisphere and time window are selected before anything is read. With
+    ``coarsen=None`` the result is lazy; with a block size it is read ``chunk_hours`` steps at
+    a time and returned in memory.
 
     Parameters
     ----------
@@ -41,13 +47,14 @@ def load_v(
         Optional inclusive time bounds, anything ``xarray`` can parse.
     coarsen
         Block size for an area mean, the project's convention for going from 0.25° to 1°
-        (``coarsen(4)``). Blocks are counted from the pole of the selected hemisphere and a
-        block that does not fill is trimmed, so one hemisphere loses its equator row and the
-        two hemispheres get mirror-image grids (89.625 ... 0.625 and -0.625 ... -89.625).
-        With ``"both"`` they are counted from the North Pole and the South Pole row is
-        trimmed, as in the 1° ERA5 files (89.625 ... -89.375). ``None`` keeps the native grid.
+        (``coarsen(4)``). Blocks are counted from the North Pole whatever the hemisphere and
+        a block that does not fill is trimmed, so the result is the grid of the 1° ERA5 files
+        in ``datasets/era5_300hPa/`` (89.625 ... -89.375): ``"north"`` gives
+        89.625 ... 0.625 and ``"south"`` -0.375 ... -89.375. ``None`` keeps the native grid.
     variable
         Name of the data variable.
+    chunk_hours
+        Time steps read at once when coarsening.
     """
     if hemisphere not in ("north", "south", "both"):
         raise ValueError(f"hemisphere must be 'north', 'south' or 'both', not {hemisphere!r}")
@@ -62,23 +69,37 @@ def load_v(
     da = da.drop_vars([c for c in da.coords if c not in ("time", "latitude", "longitude")])
 
     da = da.sortby("latitude", ascending=False)
+    lat = da.latitude.values
     if hemisphere == "north":
-        da = da.sel(latitude=slice(90.0, 0.0))
+        keep = lat >= 0
     elif hemisphere == "south":
-        da = da.sel(latitude=slice(0.0, -90.0))
-    if da.sizes["latitude"] < 2:
+        keep = lat <= 0
+        if coarsen and lat[0] > 0:
+            # the equator row belongs to the first southern block when blocks are counted
+            # from the North Pole; drop the northern rows a whole number of blocks at a time
+            n_north = int((lat > 0).sum())
+            keep = np.arange(lat.size) >= (n_north // coarsen) * coarsen
+    else:
+        keep = np.ones(lat.size, dtype=bool)
+    if int((lat[keep] != 0).sum()) < 1:
         raise ValueError(f"{path}: no latitudes in the {hemisphere} hemisphere beyond the equator")
+    da = da.isel(latitude=np.nonzero(keep)[0])
 
     if start is not None or end is not None:
         da = da.sortby("time").sel(time=slice(start, end))
 
     if coarsen:
+        # Without dask, coarsening a backend array reads all of it. Read the selection a
+        # day at a time instead, so only the requested hemisphere and window are ever read.
+        parts = []
+        for i in range(0, da.sizes["time"], chunk_hours):
+            sub = da.isel(time=slice(i, i + chunk_hours)).load()
+            parts.append(sub.coarsen(  # type: ignore[attr-defined]
+                latitude=coarsen, longitude=coarsen, boundary="trim"
+            ).mean())
+        da = xr.concat(parts, dim="time")
         if hemisphere == "south":
-            da = da.sortby("latitude")  # count blocks from the South Pole
-        da = da.coarsen(  # type: ignore[attr-defined]
-            latitude=coarsen, longitude=coarsen, boundary="trim"
-        ).mean()
-        da = da.sortby("latitude", ascending=False)
+            da = da.isel(latitude=np.nonzero(da.latitude.values < 0)[0])
 
     da = da.assign_coords(longitude=da.longitude % 360).sortby("longitude")
     return da.transpose("time", "latitude", "longitude")

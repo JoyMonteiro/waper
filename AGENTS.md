@@ -62,8 +62,12 @@ proposing changes.
 
 - Every file in `datasets/` holds the single variable `v` (m/s). Nothing has `u` or `z`.
 - `forecast_bust_hourly.nc`: all of April 2011, hourly, 0–90°N, 0.25°. Time coordinate `valid_time`.
-- `validation.nc`: 2024, hourly (2184 steps including a stray December step), global, 0.25°,
-  time coordinate `valid_time`, singleton `pressure_level` to squeeze.
+- `validation.nc`: 2024, hourly, global, 0.25°: Jan 1 – Feb 29 (1440 steps) and Dec 1–31
+  (744 steps); there is no March. Time coordinate `valid_time`, singleton `pressure_level`.
+  See `datasets/experiments/2026-12-12-data-audit.md`.
+- `event_winds_abs_{1,2}.nc`: signed `v` despite the name, 300 hPa, 6-hourly, 1°, 0–90°N.
+- Load any of these with `waper.io.fields.load_v`: it selects the hemisphere before reading
+  and its `coarsen=4` grid is the grid of the 1° ERA5 files.
 - `datasets/era5_300hPa/1deg_hourly/v300_YYYYMM.nc`: v at 300 hPa, hourly, global, Apr 2024 –
   Jun 2026, 1° block means. Mostly sealed (see above).
 - Project convention for going to 1°: `coarsen(latitude=4, longitude=4, boundary="trim").mean()`.

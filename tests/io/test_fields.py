@@ -63,14 +63,19 @@ def test_latitude_descending(tmp_path):
         assert np.all(np.diff(da.latitude.values) < 0)
 
 
-def test_coarsen_is_block_mean_and_hemispheres_mirror(tmp_path):
+def test_coarsen_is_block_mean_counted_from_the_north_pole(tmp_path):
     path = _era5_like(tmp_path / "a.nc")
     nh = load_v(path, hemisphere="north", coarsen=4)
     sh = load_v(path, hemisphere="south", coarsen=4)
-    # 361 rows -> 90 blocks of 4 counted from the pole, the equator row trimmed
-    assert nh.latitude.size == 90 and sh.latitude.size == 90
+    both = load_v(path, hemisphere="both", coarsen=4)
+    # the grid of the 1-degree ERA5 files: 89.625 ... -89.375, South Pole row trimmed
+    assert both.latitude.size == 180
+    np.testing.assert_allclose(both.latitude.values[[0, -1]], [89.625, -89.375])
+    # each hemisphere is exactly its rows of the global grid, so validation.nc joins that record
     np.testing.assert_allclose(nh.latitude.values[[0, -1]], [89.625, 0.625])
-    np.testing.assert_allclose(sh.latitude.values, -nh.latitude.values[::-1])
+    np.testing.assert_allclose(sh.latitude.values[[0, -1]], [-0.375, -89.375])
+    np.testing.assert_allclose(nh.values, both.sel(latitude=nh.latitude).values)
+    np.testing.assert_allclose(sh.values, both.sel(latitude=sh.latitude).values)
     # v = lat + lon/1000 is linear, so the block mean equals the value at the block centre
     np.testing.assert_allclose(nh.isel(time=0).values[:, 0],
                                nh.latitude.values + nh.longitude.values[0] / 1000, atol=1e-5)
@@ -93,3 +98,13 @@ def test_hemisphere_file_cannot_serve_the_other(tmp_path):
     path = _era5_like(tmp_path / "a.nc", lat_lo=0.0)
     with pytest.raises(ValueError, match="no latitudes"):
         load_v(path, hemisphere="south", coarsen=None)
+
+
+def test_coarsened_north_never_mixes_in_southern_rows(tmp_path):
+    path = _era5_like(tmp_path / "a.nc", times=pd.date_range("2024-01-01", periods=50, freq="h"))
+    ds = xr.open_dataset(path).load()
+    ds["v"] = ds["v"].where(ds.latitude >= 0)  # southern rows NaN
+    ds.to_netcdf(tmp_path / "b.nc")
+    nh = load_v(tmp_path / "b.nc", hemisphere="north", coarsen=4, chunk_hours=7)
+    assert nh.sizes["time"] == 50
+    assert not np.isnan(nh.values).any()
