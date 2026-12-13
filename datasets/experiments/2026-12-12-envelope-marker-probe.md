@@ -127,7 +127,20 @@ Figures: `datasets/figures/2026-12-12-marker-track-figures/` (`hovmoller.png`,
 `maps_{monogenic,zonal}.png`, `atlantic_{monogenic,zonal}.png`), from
 `python scripts/fig_marker_tracks.py datasets/forecast_bust_hourly.nc
 datasets/figures/2026-12-12-envelope-marker-probe/tracks.csv datasets/figures/2026-12-12-marker-track-figures`.
-Tracks are R5, `plan_h5_f14`. What the figures show, stated as observations; whether each is
+Tracks are R5, `plan_h5_f14`.
+
+**Hourly animation (added 2026-12-12, after review).** The daily polar-stereo maps sit 24 h
+apart while markers move about 1° an hour, and the Hovmöller takes the maximum of E over latitude,
+so neither shows hops between maxima. `datasets/figures/2026-12-12-marker-track-animation/`
+(`index.html` viewer with slider, `tracks.mp4`, `frames/`), from `python
+scripts/anim_marker_tracks.py datasets/forecast_bust_hourly.nc
+datasets/figures/2026-12-12-envelope-marker-probe/tracks.csv
+datasets/figures/2026-12-12-marker-track-animation`: every hour, PlateCarree 15–80°N with the
+seam at 263°E, both fields; E shaded, v given the same 24 h running mean as E and contoured at
+±10 m/s, markers; tracks lasting ≥ 24 h keep their whole path (dashed, with an x at the end, once
+they end) and shorter ones a 24 h tail; and a latitude–time strip of every track lasting ≥ 24 h.
+
+What the figures show, stated as observations; whether each is
 one packet is Joy's call and goes into `assessments/`.
 
 - **The long Eurasian track.** Monogenic track 4: 168 h, 31°E 43°N (Apr 12) → 129°E 35°N
