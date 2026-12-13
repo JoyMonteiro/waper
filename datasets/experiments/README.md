@@ -50,3 +50,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-12 — envelope-marker probe, logged (tracking reset Task 0.2)](2026-12-12-envelope-marker-probe.md)
 - [2026-12-12 — data audit before Gate G0 (tracking reset Task 0.4)](2026-12-12-data-audit.md)
 - [2026-12-12 — Gate G0: envelope-marker probe on untouched data (passes; monogenic stays default)](2026-12-12-gate-g0.md)
+- [2026-12-13 — marker relocations: why tracks break, and what could rejoin them (exploration)](2026-12-13-marker-relocations.md)
