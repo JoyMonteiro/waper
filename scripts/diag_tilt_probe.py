@@ -116,7 +116,7 @@ if len(sys.argv) > 1:
         pk = (a == maximum_filter(a, size=(9, 13), mode=("nearest", "wrap"))) & (a >= 20) & band[:, None]
         # orientation is ill-defined exactly at an extremum (gradient part ~ 0): sample it on a ring
         th_s = gaussian_filter(theta, sigma=(3, 4), mode=("nearest", "wrap"))
-        for i, j in zip(*np.nonzero(pk)):
+        for i, j in zip(*np.nonzero(pk), strict=True):
             rows.append((a[i, j], Ez[i, j] / a[i, j], Em[i, j] / a[i, j], th_s[i, j]))
     R = np.array(rows)
     print(f"\nPART 2  April 12-18 2011, 6-hourly, {len(R)} extrema with |v| >= 20 m/s, 25-75N")

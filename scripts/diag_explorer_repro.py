@@ -26,10 +26,10 @@ from waper.io.catalogue import load_catalogue, save_catalogue
 
 cat_dir = sys.argv[1]
 ds = xr.open_dataset("datasets/forecast_bust.nc")
-KW = dict(scalar_name="v", latitude_label="latitude", longitude_label="longitude", time_label="time",
-          clip_value=2, extrema_threshold=10, min_latitude=20, max_latitude=80,
-          node_pruning_threshold=20, edge_pruning_threshold=0.02, max_edge_weight=1,
-          track_pruning_threshold=8000, penalty_length_scale_km=4000)
+KW = {"scalar_name": "v", "latitude_label": "latitude", "longitude_label": "longitude", "time_label": "time",
+          "clip_value": 2, "extrema_threshold": 10, "min_latitude": 20, "max_latitude": 80,
+          "node_pruning_threshold": 20, "edge_pruning_threshold": 0.02, "max_edge_weight": 1,
+          "track_pruning_threshold": 8000, "penalty_length_scale_km": 4000}
 os.makedirs(cat_dir, exist_ok=True)
 if not os.path.exists(os.path.join(cat_dir, "meta.json")):
     t0 = time.time()

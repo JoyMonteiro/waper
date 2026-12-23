@@ -7,6 +7,7 @@ Two candidate envelope fields, both followed by the same space-time smoothing:
 Markers = persistence-filtered local maxima; tracks = gated nearest-neighbour linking.
 """
 import sys
+from itertools import pairwise
 
 import numpy as np
 import xarray as xr
@@ -38,9 +39,9 @@ def peak_hold(V, lon_win_deg=30.0, lat_win_deg=10.0):
     a = np.abs(V)
     out = np.empty_like(a)
     for j in range(nlat):  # window is constant in km -> widen with latitude
-        w = int(round(lon_win_deg / dlon / max(np.cos(np.radians(lat[j])) / np.cos(np.radians(45)), 0.3)))
+        w = round(lon_win_deg / dlon / max(np.cos(np.radians(lat[j])) / np.cos(np.radians(45)), 0.3))
         out[:, j, :] = maximum_filter(a[:, j, :], size=(1, max(w, 3)), mode="wrap")
-    wl = max(int(round(lat_win_deg / abs(lat[1] - lat[0]))), 1)
+    wl = max(round(lat_win_deg / abs(lat[1] - lat[0])), 1)
     return maximum_filter(out, size=(1, wl, 1), mode="nearest")
 
 
@@ -101,7 +102,7 @@ def link(markers_by_t, gate_lon=8.0, gate_lat=6.0):
         cands = []
         for ai, tr in enumerate(active):
             la, lo = tr[-1][1], tr[-1][2]
-            for mi, (mla, mlo, val) in enumerate(ms):
+            for mi, (mla, mlo, _val) in enumerate(ms):
                 d = ((mlo - lo + 180) % 360) - 180
                 if abs(d) <= gate_lon and abs(mla - la) <= gate_lat:
                     cands.append((abs(d) + abs(mla - la), ai, mi))
@@ -138,7 +139,7 @@ for name, fn in (("zimin", zimin), ("peak", peak_hold)):
         durs = np.array([len(tr) for tr in tracks])
         jumps = []
         for tr in tracks:
-            for a, b in zip(tr[:-1], tr[1:]):
+            for a, b in pairwise(tr):
                 dl = ((b[2] - a[2] + 180) % 360) - 180
                 jumps.append(np.hypot(dl * 78.6, (b[1] - a[1]) * 111.3))
         jumps = np.array(jumps)

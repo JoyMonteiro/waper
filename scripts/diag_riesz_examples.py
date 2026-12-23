@@ -200,7 +200,7 @@ for ax, (data, cmap, lo, hi, title) in zip(axes, [
     (hov(V), "RdBu_r", -25, 25, "v, 35–65°N mean"),
     (hov(EZ), "magma", 0, 30, "zonal Hilbert envelope, 35–65°N mean"),
     (hov(EM), "magma", 0, 30, "monogenic envelope, 35–65°N mean"),
-]):
+], strict=True):
     im = ax.pcolormesh(LON, hours, data, cmap=cmap, vmin=lo, vmax=hi, shading="auto")
     fig.colorbar(im, ax=ax, orientation="horizontal", pad=0.04)
     ax.set_title(title)
@@ -234,7 +234,7 @@ print(f"wrote 4_ratio.png  n={pk.sum()}  zonal<0.5 {np.mean(rz < 0.5):.3f}  mono
 # band-width comparison: Hovmoller of the monogenic envelope for three total-wavenumber bands
 bands = [(4, 24), (4, 15), (6, 12)]
 fig, axes = plt.subplots(1, 4, figsize=(21, 8), sharey=True, constrained_layout=True)
-for ax, b in zip(axes[1:], bands):
+for ax, b in zip(axes[1:], bands, strict=True):
     E = np.stack([monogenic(hemi_to_globe(V[t]), band=b)[0][:91] for t in range(nt)])
     im = ax.pcolormesh(LON, hours, hov(E), cmap="magma", vmin=0, vmax=30, shading="auto")
     ax.contour(LON, hours, hov(V), levels=[-12, 12], colors="c", linewidths=0.5)

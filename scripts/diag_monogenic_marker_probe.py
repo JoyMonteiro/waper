@@ -1,6 +1,7 @@
 """Throwaway: repeat the April 2011 marker probe with a spherical monogenic envelope,
 side by side with the zonal Hilbert envelope, same smoothing / markers / linking."""
 import sys
+from itertools import pairwise
 
 import numpy as np
 import spharm
@@ -134,7 +135,7 @@ for name, fn in (("zimin-zonal", zimin), ("monogenic", mono)):
     npt = np.array([len(m) for m in mk])
     durs = np.array([len(tr) for tr in tracks])
     jumps = np.array([np.hypot((((b[2] - a[2] + 180) % 360) - 180) * 78.6, (b[1] - a[1]) * 111.3)
-                      for tr in tracks for a, b in zip(tr[:-1], tr[1:])])
+                      for tr in tracks for a, b in pairwise(tr)])
     print(f"\n== {name}: p99 {ref:.1f}  floor {floor:.1f}  h {h:.1f}")
     print(f"markers/step median {np.median(npt):.0f} (min {npt.min()}, max {npt.max()});  tracks {len(tracks)}, "
           f">=48h {(durs >= 48).sum()}, max {durs.max()}h")
