@@ -20,9 +20,12 @@ proposing changes.
 - **Waiting on Joy:** the draft amendment on marker relocations
   (`2026-12-13-amendment-draft-relocations.md`); the verdict on the Task 0.3 figures; what
   replaces the March 2024 holdout (`validation.nc` has no March; see the data-audit log).
-- **In progress:** Phase 2 (packet tracker, Gate G2), started 2026-12-23.
+- **Stopped at Gate G2 (failed 2026-12-23):** Phase 2 is built (`Waper.track_packets`,
+  `waper/tracking/packets/`), but the default monogenic amplitude dips between crests and breaks
+  packets. Do not start Phase 3. Waiting on Joy: which amplitude field to use, and the S07/S13 conflict.
+  Log: `2026-12-23-packet-tracker-gate-g2.md`. The Phase 2 sealed-zoo run is unused.
 - **Benchmark:** `python -m benchmarks.run --help`. Scenes are frozen in `benchmarks/scenarios.yaml`
-  and bars in `benchmarks/bars.py`; committed legacy scorecards are in `benchmarks/baselines/`.
+  and bars in `benchmarks/bars.py`; committed scorecards are in `benchmarks/baselines/`.
   Changing a scene means re-running the baselines. `--sealed-zoo` was used once for Phase 1.
 - **Can run in parallel, in its own worktree:** the packet annotation app,
   `superpowers/plans/implementation/2026-11-14-annotation-app.md`. It is needed only at

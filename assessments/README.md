@@ -59,3 +59,5 @@ out" item here so nobody has to read the full daily history to avoid a known dea
   detector, scale-free link criterion, phase objects for group identity); envelope-marker probe
   shows no welding and group-velocity motion; monogenic envelope fixes axis tilt. Recorded
   2026-12-12
+- [2026-12-23](2026-12-23.md) — gate record: the packet tracker fails G2, mostly because the monogenic
+  amplitude dips between crests (no judgement by Joy yet)
