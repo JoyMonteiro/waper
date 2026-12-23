@@ -41,7 +41,13 @@ class AmplitudeField(Protocol):
 @lru_cache(maxsize=8)
 def _transform(truncation: int, n_lat: int, n_lon: int) -> Any:
     """An SHTns transform on a regular grid with poles, north first."""
-    import shtns
+    try:
+        import shtns
+    except ImportError as error:
+        raise ImportError(
+            "spherical harmonics need SHTns (pip install 'waper[packets]', with FFTW present). "
+            "Without it use amplitude_field='zimin_zonal' and spatial_smoothing='gaussian'."
+        ) from error
 
     order = min(truncation, (n_lon - 1) // 2)
     sh = shtns.sht(truncation, order)

@@ -42,12 +42,12 @@ REAL_DEV = {
 
 def make_tracker(name: str, config: str | None):
     """Build the tracker called ``name``, optionally from a config file."""
-    if name == "legacy":
-        from waper.evaluation.legacy import LegacyTracker, default_config
-        from waper.interface.api import WaperConfig
+    from waper.evaluation.legacy import LegacyTracker, default_config
+    from waper.evaluation.packet import PacketTracker
+    from waper.interface.api import WaperConfig
 
-        return LegacyTracker(WaperConfig.from_yaml(config) if config else default_config())
-    raise SystemExit(f"unknown tracker {name!r}")
+    kind = {"legacy": LegacyTracker, "packets": PacketTracker}[name]
+    return kind(WaperConfig.from_yaml(config) if config else default_config())
 
 
 def _scene(label: str, **kw):
@@ -153,7 +153,7 @@ def run_synthetic(pool_map, tracker_args, *, fast: bool, sealed: bool) -> dict[s
                               "zoo_dev_by_seed": {n: _public(raw[n]) for n in dev}}
     if sealed:
         result["zoo_sealed"] = pooled(hidden)
-    if not fast:
+    if not fast and tracker_args[0] == "legacy":
         result["gate_g1"] = gate_g1({k: raw[k] for k in labels})
     return result
 
@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> Path:
     """Run a suite and write its scorecard; returns the path of the JSON file."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--tracker", default="legacy", choices=["legacy"])
+    parser.add_argument("--tracker", default="legacy", choices=["legacy", "packets"])
     parser.add_argument("--suite", default="synthetic",
                         choices=["synthetic", "fast", "metamorphic", "real-dev"])
     parser.add_argument("--config", help="YAML configuration of the tracker")
