@@ -179,7 +179,8 @@ no_implicit_optional = true
 show_error_codes = true
 
 [tool.setuptools]
-packages=["waper", "waper.identification", "waper.tracking", "waper.interface", "waper.io"]
+packages=["waper", "waper.identification", "waper.tracking", "waper.interface", "waper.io",
+          "waper.synthetic", "waper.evaluation"]
 
 # A list of all of the optional dependencies, some of which are included in the
 # below `extras`. They can be opted into by apps.
