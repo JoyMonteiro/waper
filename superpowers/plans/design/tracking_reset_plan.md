@@ -758,7 +758,7 @@ anchored where possible to Souders' reported POD ≈ 93% / FAR ≈ 20%. **A miss
 in `assessments/` as a result. It is not grounds for moving the bar.**
 
 *Amended 2026-12-23 by Joy's decision at Gate G1: S13 and S16 also require that both packets are
-found, since a weld rate of 0 can be met by missing them.*
+found, since a weld rate of 0 can be met by missing them. S19 and S29 had no bar and now have one.*
 
 | Suite | Bar |
 |---|---|
@@ -767,6 +767,8 @@ found, since a weld rate of 0 can be met by missing them.*
 | S13 welding | both packets found and weld rate 0 for valley depth ≥ 50% and separation ≥ 1.5 packet widths; full curve recorded |
 | S14, S15 | event detected within ±12 h; no extra tracks |
 | S16, S18 | no cross-waveguide weld; S16: both packets found; S18: identity kept through transfer |
+| S19 crowding | the zoo bars, for each seed |
+| S29 planetary waves | as S01 |
 | S20–S22, S24, S25 | fragmentation 0, weld 0 |
 | S27 | zero tracks ≥ 48 h in 60 simulated days |
 | S31–S35 | identical scores to their un-wrapped / NH / regular twins within 2% |

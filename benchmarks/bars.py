@@ -3,9 +3,10 @@
 Fixed when the plan was approved. A missed bar is recorded as a result; it is never a reason to
 edit this file.
 
-Amended once, by Joy's decision at Gate G1 (2026-12-23): S13 and S16 also need every packet to be
+Amended by Joy's decisions at Gate G1 (2026-12-23): S13 and S16 also need every packet to be
 found, that is, matched by some track in at least one scored step. A weld rate of 0 alone could be
-met by missing the packets.
+met by missing the packets. S19 and S29 had no bar; S19 now has those of the zoo and S29 that of
+S01.
 """
 
 from __future__ import annotations
@@ -20,8 +21,14 @@ METAMORPHIC_BAR = {"synthetic": 0.95, "real": 0.85}
 JUMP_BAR_REAL = 0.02
 ZOO_BARS = {"idf1": 0.85, "track_pod": 0.90, "track_far": 0.20}
 
-ONE_TRACK = {"S01", "S02", "S03", "S04", "S05", "S06", "S09", "S10", "S11"}
+ONE_TRACK = {"S01", "S02", "S03", "S04", "S05", "S06", "S09", "S10", "S11", "S29"}
 UNBROKEN = {"S20", "S21", "S22", "S24", "S25"}
+
+
+def zoo_bars(m: dict[str, Any]) -> dict[str, bool]:
+    """The bars of the zoo, for pooled seeds and for the crowded scene S19."""
+    return {k: m[k] is not None and (m[k] <= bar if k == "track_far" else m[k] >= bar)
+            for k, bar in ZOO_BARS.items()}
 
 
 def _whole(m: dict[str, Any]) -> dict[str, bool]:
@@ -79,6 +86,8 @@ def check(scene: str, m: dict[str, Any], twin: dict[str, Any] | None = None) -> 
         parts = {"found": m["n_missed"] == 0, "weld 0": m["weld_rate"] == 0}
     elif name == "S18":
         parts = {**_whole(m), "no id switches": m["id_switches"] == 0}
+    elif name == "S19":
+        parts = zoo_bars(m)
     elif name in UNBROKEN:
         parts = _whole(m)
     elif scene == "S27/rms_5":

@@ -35,7 +35,7 @@
    "vtk_longitude_label": "Longitude",
    "vtk_region_label": "RegionId"
   },
-  "rejudged": "S13 and S16 re-judged on 2026-12-23 after Joy's decision at Gate G1 that both packets must be found. Their metrics were re-run and are unchanged."
+  "rejudged": "S13, S16, S19 and S29 re-judged on 2026-12-23 after Joy's decisions at Gate G1 on their bars. Their metrics were re-run and are unchanged."
  },
  "scenes": {
   "S01/default": {
@@ -1913,8 +1913,12 @@
    "longest_h": 36.0,
    "meta": {},
    "bar": {
-    "passed": null,
-    "parts": {}
+    "passed": false,
+    "parts": {
+     "idf1": false,
+     "track_pod": false,
+     "track_far": true
+    }
    }
   },
   "S19/seed_1002": {
@@ -1943,8 +1947,12 @@
    "longest_h": 90.0,
    "meta": {},
    "bar": {
-    "passed": null,
-    "parts": {}
+    "passed": false,
+    "parts": {
+     "idf1": false,
+     "track_pod": false,
+     "track_far": true
+    }
    }
   },
   "S19/seed_1003": {
@@ -1973,8 +1981,12 @@
    "longest_h": 132.0,
    "meta": {},
    "bar": {
-    "passed": null,
-    "parts": {}
+    "passed": false,
+    "parts": {
+     "idf1": true,
+     "track_pod": false,
+     "track_far": true
+    }
    }
   },
   "S20/default": {
@@ -2543,8 +2555,15 @@
    "longest_h": 24.0,
    "meta": {},
    "bar": {
-    "passed": null,
-    "parts": {}
+    "passed": false,
+    "parts": {
+     "found": true,
+     "fragmentation 0": false,
+     "weld 0": true,
+     "one track per packet": false,
+     "c_g within 10%": false,
+     "centre within 5 deg": true
+    }
    }
   },
   "S30/snr_1.5": {

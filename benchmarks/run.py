@@ -122,7 +122,7 @@ def _provenance(tracker, args) -> dict[str, Any]:
 
 def run_synthetic(pool_map, tracker_args, *, fast: bool, sealed: bool) -> dict[str, Any]:
     """Scenarios, the development zoo and, if asked, the pooled sealed zoo."""
-    from benchmarks.bars import ZOO_BARS, check, gate_g1
+    from benchmarks.bars import check, gate_g1, zoo_bars
     from waper.evaluation.metrics import pool
     from waper.synthetic.scenarios import CATALOGUE
 
@@ -146,8 +146,7 @@ def run_synthetic(pool_map, tracker_args, *, fast: bool, sealed: bool) -> dict[s
         ok = [raw[n] for n in names if "error" not in raw[n]]
         out = _public(pool(ok))
         out["scenes"], out["errors"] = len(names), len(names) - len(ok)
-        out["bars"] = {k: out[k] is not None and (out[k] <= b if k == "track_far" else out[k] >= b)
-                       for k, b in ZOO_BARS.items()}
+        out["bars"] = zoo_bars(out)
         return out
 
     result: dict[str, Any] = {"scenes": scenes, "zoo_dev": pooled(dev),
