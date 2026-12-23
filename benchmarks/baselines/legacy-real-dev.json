@@ -1,7 +1,7 @@
 {
  "provenance": {
   "date": "2026-12-23",
-  "commit": "f39ccb0fe6a46b58c56c4cde0dbd5b9d7f9c6019",
+  "commit": "5ec3cdf1820f9fb06ed386302db042169ebf419f",
   "uncommitted_code": false,
   "scenarios_sha256": "f69302df5d7ec2ab99dbddf0196b447438fea896a2cd00606626afbe18d8abdf",
   "tracker": "legacy",
@@ -39,19 +39,19 @@
  "windows": {
   "apr2011": {
    "n_steps": 168,
-   "n_tracks": 8,
+   "n_tracks": 15,
    "tracks_ge_48h": 1,
-   "longest_h": 163.0,
-   "jump_fraction": 0.6085,
-   "links": 189
+   "longest_h": 156.0,
+   "jump_fraction": 0.605,
+   "links": 200
   },
   "jan2024": {
    "n_steps": 240,
-   "n_tracks": 7,
+   "n_tracks": 10,
    "tracks_ge_48h": 1,
-   "longest_h": 239.0,
-   "jump_fraction": 0.732,
-   "links": 250
+   "longest_h": 192.0,
+   "jump_fraction": 0.7206,
+   "links": 247
   }
  }
 }

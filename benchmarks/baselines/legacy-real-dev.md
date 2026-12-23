@@ -1,8 +1,8 @@
 # legacy · real-dev · 2026-12-23
 
-Commit `f39ccb0fe`.
+Commit `5ec3cdf18`.
 
 | window | n_steps | n_tracks | tracks_ge_48h | longest_h | jump_fraction | links |
 |---|---|---|---|---|---|---|
-| apr2011 | 168 | 8 | 1 | 163.00 | 0.61 | 189 |
-| jan2024 | 240 | 7 | 1 | 239.00 | 0.73 | 250 |
+| apr2011 | 168 | 15 | 1 | 156.00 | 0.60 | 200 |
+| jan2024 | 240 | 10 | 1 | 192.00 | 0.72 | 247 |

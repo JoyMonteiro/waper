@@ -21,7 +21,9 @@ by how much does that tracker miss the bars of plan §6?
 
 ## Artifacts
 
-- `benchmarks/baselines/legacy{,-visualize,-metamorphic,-real-dev}.{json,md}` (commit `f39ccb0`)
+- `benchmarks/baselines/legacy{,-visualize,-metamorphic,-real-dev}.{json,md}`: after the longitude
+  fix (run on `5ec3cdf`). The numbers in Findings 1–5 are from before it: the same files at commit
+  `7ae79a3` (run on `f39ccb0`).
 - `benchmarks/results/2026-12-23-legacy-synthetic-run1.{json,md}`: the first run, which did not pass
 - `datasets/figures/2026-12-23-legacy-scorecard/g1_scenes.png` (`scripts/plot_benchmark_tracks.py`)
 - `datasets/figures/2026-12-23-synthetic-catalogue/` (`scripts/plot_synthetic_catalogue.py`)
@@ -142,11 +144,45 @@ decision reached this session through another Claude session working for Joy, no
   still passes with the `visualize` settings. G1 itself does not use the bars and is unaffected.
 - The sealed zoo was not run again.
 
+### Bars for S19 and S29, and the longitude fix (2026-12-23)
+
+**The fix makes the legacy tracker slightly better and closer to rotation-invariant. G1 still
+holds.** Joy decided both points (relayed as above): S19 gets the zoo bars for each seed, S29 the bar
+of S01, and the defect of finding 6 is fixed before Phase 2.
+
+The mesh now has the field's own longitudes, and an extra cell per row joins the last column to the first
+(`5ec3cdf`). The join is needed: with the true longitudes alone, a region crossing 0° would be cut
+in two. A ridge is now found in every column with no longitude error at 1° and 2.5°. Regional
+fields had been stretched around the globe (a ridge at 40° was put at 160°); they no longer are.
+
+| step | defaults | `visualize` settings |
+|---|---|---|
+| after the S13 and S16 bars | 21 of 55 | 23 of 55 |
+| S19 and S29 judged, old identification | 21 of 59 | 23 of 59 |
+| longitude fix | 22 of 59 | 24 of 59 |
+
+The scene gained is `S31/prime_meridian`, which now scores as its interior twin.
+
+| defaults | before | after |
+|---|---|---|
+| zoo development seeds: IDF1 | 0.613 | 0.631 |
+| track POD | 0.560 | 0.583 |
+| track FAR | 0.011 | 0.008 |
+| surplus tracks | 114 | 103 |
+| packets never found, of 314 | 45 | 50 |
+| weld rate | 0.119 | 0.121 |
+| M4 rotation, mean / worst (bar 0.95) | 0.90 / 0.57 | 0.99 / 0.89 |
+| April 2011: tracks, steps that are jumps | 8, 61% | 15, 61% |
+| January 2024: tracks, steps that are jumps | 7, 73% | 10, 72% |
+
+- S07 fragmentation and every S13 weld rate are unchanged, so G1 holds as before.
+- *Unexplained:* M4 still misses its bar. The contour and the centroids use a second mesh
+  (`WaperSingleTimestepData.vtk_data`), which is still open at 0°. Closing it in a trial repaired
+  S14 and S19 but lowered zoo seed 1 from 1.00 to 0.79, so it is not the whole cause. That mesh was
+  not changed.
+- The sealed zoo was not run again. Its legacy score (IDF1 0.63, POD 0.57, FAR 0.03) is from before
+  the fix.
+
 ## Next
 
-Phase 2 (packet tracker, Gate G2). Two questions for Joy are still open:
-
-1. **S19 (crowding) and S29 (planetary waves) have no bar in §6.** Proposal: S29 as S01; S19 as the
-   zoo.
-2. **The longitude defect of finding 6:** fix it (it changes identification output and this
-   baseline), or leave it until the legacy tracker is retired?
+Phase 2 (packet tracker, Gate G2), which Joy asked for on 2026-12-23.

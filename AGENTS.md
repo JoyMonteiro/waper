@@ -14,15 +14,13 @@ proposing changes.
   (`union_graph_group_tracking_plan.md`) and `implementation/2026-08-13-graph-native-group-tracking.md`.
   Do not work from those.
 - **Done:** Phase 0 and Gate G0 (passed 2026-12-12; `monogenic` stays the default), Phase 1 up to
-  Gate G1 (passed 2026-12-23 on the second run, after hardening S07; Joy's review of the legacy
-  scorecard is part of the gate). Logs:
+  Gate G1 (passed 2026-12-23 on the second run, after hardening S07; reviewed by Joy). Logs:
   `datasets/experiments/2026-12-12-{envelope-marker-probe,data-audit,gate-g0}.md`,
   `2026-12-23-legacy-scorecard-gate-g1.md`.
-- **Waiting on Joy:** the G1 review and the three benchmark questions at the end of its log; the
-  draft amendment on marker relocations (`2026-12-13-amendment-draft-relocations.md`); the verdict
-  on the Task 0.3 figures; what replaces the March 2024 holdout (`validation.nc` has no March; see
-  the data-audit log).
-- **Next:** Phase 2 (packet tracker, Gate G2), after the G1 review.
+- **Waiting on Joy:** the draft amendment on marker relocations
+  (`2026-12-13-amendment-draft-relocations.md`); the verdict on the Task 0.3 figures; what
+  replaces the March 2024 holdout (`validation.nc` has no March; see the data-audit log).
+- **In progress:** Phase 2 (packet tracker, Gate G2), started 2026-12-23.
 - **Benchmark:** `python -m benchmarks.run --help`. Scenes are frozen in `benchmarks/scenarios.yaml`
   and bars in `benchmarks/bars.py`; committed legacy scorecards are in `benchmarks/baselines/`.
   Changing a scene means re-running the baselines. `--sealed-zoo` was used once for Phase 1.

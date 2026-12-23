@@ -16,7 +16,8 @@ def test_baseline_used_the_frozen_scenarios_and_the_default_configuration():
 
     frozen = (run.HERE / "scenarios.yaml").read_bytes()
     assert BASELINE["provenance"]["scenarios_sha256"] == hashlib.sha256(frozen).hexdigest()
-    assert BASELINE["provenance"]["config"] == dataclasses.asdict(default_config())
+    config = dataclasses.asdict(default_config())  # may have gained settings of other trackers
+    assert BASELINE["provenance"]["config"].items() <= config.items()
     assert BASELINE["provenance"]["uncommitted_code"] is False
 
 
