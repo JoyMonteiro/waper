@@ -1,0 +1,697 @@
+# Frozen copy of the catalogue in waper/synthetic/scenarios.py. A committed baseline is only
+# comparable with runs of the same file, so change both on purpose and re-run the baselines.
+S01:
+  function: downstream_development
+  kind: P
+  stresses: 'Downstream development: identity through full turnover of crests'
+  params:
+    c_g: 25.0
+    c_p: 8.0
+    amplitude: 35.0
+    lon0: 40.0
+    hemisphere: north
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S02:
+  function: non_dispersive
+  kind: P
+  stresses: 'Non-dispersive control: phase and group speed agree'
+  params:
+    c: 12.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S03:
+  function: stationary_phase
+  kind: P
+  stresses: Quasi-stationary wave with propagating energy
+  params:
+    c_g: 20.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S04:
+  function: retrograde_phase
+  kind: P
+  stresses: 'Long waves: crests move west while the packet moves east'
+  params:
+    c_g: 20.0
+    c_p: -6.0
+    wavenumber: 4.0
+    half_width: 40.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S05:
+  function: stationary_envelope
+  kind: P
+  stresses: 'Stationary envelope: must not be dropped by an eastward-motion prior'
+  params:
+    c_p: 12.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S06:
+  function: dispersive_packet
+  kind: P
+  stresses: Emergent rather than prescribed group speed
+  params:
+    amplitude: 35.0
+    wavenumber: 7.0
+    bandwidth: 2.0
+    mean_flow: 15.0
+    meridional_wavenumber: 2.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S07:
+  function: crest_flicker
+  kind: C
+  stresses: Per-crest flicker across node_pruning_threshold while the packet is strong
+  params:
+    depth: 0.4
+    amplitude: 42.0
+    half_width: 45.0
+    memory_hours: 9.0
+    slot_hours: 18.0
+    c_g: 22.0
+    c_p: 8.0
+    seed: 7
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    depth_0.2:
+      depth: 0.2
+    depth_0.4:
+      depth: 0.4
+    depth_0.6:
+      depth: 0.6
+    depth_0.8:
+      depth: 0.8
+  twins: {}
+S08:
+  function: fade_and_return
+  kind: X
+  stresses: Whole packet drops below the detection level for a while, then returns
+  params:
+    fade_hours: 12.0
+    fade_start: 72.0
+    amplitude: 35.0
+    floor: 5.0
+    c_g: 20.0
+    c_p: 8.0
+    days: 10.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    fade_6h:
+      fade_hours: 6.0
+    fade_12h:
+      fade_hours: 12.0
+    fade_18h:
+      fade_hours: 18.0
+    fade_24h:
+      fade_hours: 24.0
+    fade_36h:
+      fade_hours: 36.0
+    fade_48h:
+      fade_hours: 48.0
+    fade_72h:
+      fade_hours: 72.0
+  twins: {}
+S09:
+  function: genesis_and_lysis
+  kind: P
+  stresses: Genesis from zero, growth and decay to zero
+  params:
+    amplitude: 38.0
+    grow_hours: 72.0
+    decay_hours: 72.0
+    start: 24.0
+    end: 264.0
+    c_g: 20.0
+    c_p: 8.0
+    days: 12.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S10:
+  function: asymmetric_crests
+  kind: P
+  stresses: 'Troughs deeper than ridges: centre bias of amplitude weighting'
+  params:
+    trough_ratio: 1.75
+    amplitude: 35.0
+    c_g: 22.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S11:
+  function: pulsing
+  kind: P
+  stresses: Pulsing that mimics energy handoff between neighbouring crests
+  params:
+    depth: 0.25
+    amplitude: 35.0
+    c_g: 25.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S12:
+  function: subtropical_amplitude
+  kind: C
+  stresses: 'Weak subtropical packets: threshold scaling'
+  params:
+    first: 8.0
+    last: 15.0
+    lat0: 30.0
+    detection_level: 6.0
+    c_g: 15.0
+    c_p: 6.0
+    days: 10.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    ramp_8_15:
+      first: 8.0
+      last: 15.0
+    peak_8:
+      first: 8.0
+      last: 8.0
+    peak_10:
+      first: 10.0
+      last: 10.0
+    peak_12:
+      first: 12.0
+      last: 12.0
+    peak_15:
+      first: 15.0
+      last: 15.0
+    peak_20:
+      first: 20.0
+      last: 20.0
+    peak_25:
+      first: 25.0
+      last: 25.0
+  twins: {}
+S13:
+  function: two_packets_one_waveguide
+  kind: C
+  stresses: 'Welding: two packets on one waveguide with a valley between them'
+  params:
+    separation: 1.5
+    valley_depth: 0.5
+    half_width: 15.0
+    amplitude: 35.0
+    c_g: 20.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    sep_1_valley_25:
+      separation: 1.0
+      valley_depth: 0.25
+    sep_1_valley_50:
+      separation: 1.0
+      valley_depth: 0.5
+    sep_1_valley_75:
+      separation: 1.0
+      valley_depth: 0.75
+    sep_1_valley_90:
+      separation: 1.0
+      valley_depth: 0.9
+    sep_1.5_valley_25:
+      separation: 1.5
+      valley_depth: 0.25
+    sep_1.5_valley_50:
+      separation: 1.5
+      valley_depth: 0.5
+    sep_1.5_valley_75:
+      separation: 1.5
+      valley_depth: 0.75
+    sep_1.5_valley_90:
+      separation: 1.5
+      valley_depth: 0.9
+    sep_2_valley_25:
+      separation: 2.0
+      valley_depth: 0.25
+    sep_2_valley_50:
+      separation: 2.0
+      valley_depth: 0.5
+    sep_2_valley_75:
+      separation: 2.0
+      valley_depth: 0.75
+    sep_2_valley_90:
+      separation: 2.0
+      valley_depth: 0.9
+    sep_3_valley_25:
+      separation: 3.0
+      valley_depth: 0.25
+    sep_3_valley_50:
+      separation: 3.0
+      valley_depth: 0.5
+    sep_3_valley_75:
+      separation: 3.0
+      valley_depth: 0.75
+    sep_3_valley_90:
+      separation: 3.0
+      valley_depth: 0.9
+  twins: {}
+S14:
+  function: overtaking_merge
+  kind: P
+  stresses: 'A fast weak packet catches a slow strong one: merge, stronger survives'
+  params:
+    gap: 100.0
+    strong: 38.0
+    weak: 26.0
+    slow: 15.0
+    fast: 32.0
+    c_p: 8.0
+    half_width: 22.0
+    hemisphere: north
+    days: 9.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S15:
+  function: bifurcation
+  kind: P
+  stresses: 'One envelope bifurcates: split, parent follows the stronger child'
+  params:
+    leave_hour: 60.0
+    parent: 38.0
+    child: 28.0
+    slow: 14.0
+    fast: 32.0
+    c_p: 8.0
+    half_width: 22.0
+    days: 9.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S16:
+  function: two_waveguides
+  kind: P
+  stresses: 'Two waveguides: independent packets pass at the same longitudes'
+  params:
+    lat_south: 30.0
+    lat_north: 60.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S17:
+  function: spanning_packet
+  kind: X
+  stresses: 'One packet across two waveguides: connected, not coincident'
+  params:
+    two_jets: false
+    phase_tilt: 0.5
+    c_g: 20.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    extended:
+      two_jets: false
+    two_jets:
+      two_jets: true
+  twins: {}
+S18:
+  function: waveguide_transfer
+  kind: P
+  stresses: "Waveguide transfer: the centre migrates from 60\xB0N to 30\xB0N"
+  params:
+    lat_first: 60.0
+    lat_last: 30.0
+    leave: 36.0
+    arrive: 156.0
+    c_g: 22.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S19:
+  function: dense_scene
+  kind: P
+  stresses: 'Crowding: six packets with random births and deaths'
+  params:
+    seed: 1001
+    count: 6
+    days: 15.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    seed_1001:
+      seed: 1001
+    seed_1002:
+      seed: 1002
+    seed_1003:
+      seed: 1003
+  twins: {}
+S20:
+  function: smearing
+  kind: P
+  stresses: 'Smearing: the packet spreads, chirps and sinks through the floor'
+  params:
+    amplitude: 40.0
+    focus_day: 0.0
+    decay_hours: 480.0
+    days: 10.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S21:
+  function: focusing
+  kind: P
+  stresses: 'Focusing: S20 backwards in time, still travelling east'
+  params:
+    amplitude: 40.0
+    decay_hours: 480.0
+    days: 10.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S22:
+  function: meridional_squeeze
+  kind: P
+  stresses: Waveguide narrows and widens at constant energy
+  params:
+    wide: 12.0
+    narrow: 6.0
+    amplitude: 28.0
+    c_g: 20.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S23:
+  function: meandering_waveguide
+  kind: C
+  stresses: Meandering waveguide; with S01 the trigger for the streamline transform
+  params:
+    meander_deg: 15.0
+    meander_wavenumber: 2
+    c_g: 25.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    meander_0:
+      meander_deg: 0.0
+    meander_5:
+      meander_deg: 5.0
+    meander_10:
+      meander_deg: 10.0
+    meander_15:
+      meander_deg: 15.0
+  twins: {}
+S24:
+  function: tilted_packet
+  kind: P
+  stresses: Strong tilt of axis and crests, and tilt that changes sign
+  params:
+    slope_first: 0.5
+    slope_last: 0.5
+    crest_tilt: 1.0
+    c_g: 22.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    sw_ne:
+      slope_first: 0.5
+      slope_last: 0.5
+    nw_se:
+      slope_first: -0.5
+      slope_last: -0.5
+    changing:
+      slope_first: -0.5
+      slope_last: 0.5
+  twins: {}
+S25:
+  function: wavenumber_drift
+  kind: P
+  stresses: Wavenumber drifts from 5 to 8 along the path
+  params:
+    first: 5.0
+    last: 8.0
+    c_g: 22.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S26:
+  function: extreme_length
+  kind: X
+  stresses: 'Extremes of length: a circumglobal train and a single couplet'
+  params:
+    circumglobal: true
+    c_g: 20.0
+    c_p: 8.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    circumglobal:
+      circumglobal: true
+    couplet:
+      circumglobal: false
+  twins: {}
+S27:
+  function: noise_only
+  kind: P
+  stresses: 'Red noise only: false alarms'
+  params:
+    rms: 5.0
+    seed: 27
+    days: 60.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    rms_5:
+      rms: 5.0
+    rms_8:
+      rms: 8.0
+    rms_12:
+      rms: 12.0
+  twins: {}
+S28:
+  function: cutoff_low
+  kind: X
+  stresses: Isolated stationary vortex without a wave train
+  params:
+    amplitude: 30.0
+    radius_km: 600.0
+    days: 5.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S29:
+  function: planetary_plus_packet
+  kind: P
+  stresses: Stationary planetary waves plus one transient packet
+  params:
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S30:
+  function: injected_packets
+  kind: C
+  stresses: Known packets injected into a surrogate of real data
+  params:
+    snr: 3.0
+    amplitude: 35.0
+    seed: 30
+    source: datasets/forecast_bust.nc
+    days: 6.75
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    snr_1.5:
+      snr: 1.5
+    snr_2:
+      snr: 2.0
+    snr_3:
+      snr: 3.0
+    snr_4:
+      snr: 4.0
+    snr_6:
+      snr: 6.0
+  twins: {}
+S31:
+  function: wraparound
+  kind: P
+  stresses: "Crossing 0\xB0/360\xB0 and the dateline changes nothing"
+  params:
+    lon0: 20.0
+    days: 5.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    interior:
+      lon0: 20.0
+    prime_meridian:
+      lon0: 290.0
+    dateline:
+      lon0: 110.0
+  twins:
+    prime_meridian: S31/interior
+    dateline: S31/interior
+S32:
+  function: high_latitude
+  kind: P
+  stresses: 'High latitude: converging meridians'
+  params:
+    lat0: 72.0
+    lat_half: 6.0
+    wavenumber: 4.0
+    half_width: 40.0
+    c_g: 15.0
+    c_p: 5.0
+    days: 8.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    default: {}
+  twins: {}
+S33:
+  function: southern_mirror
+  kind: P
+  stresses: Southern-hemisphere mirror of S01 and S14
+  params:
+    mirror_of: S01
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    S01:
+      mirror_of: S01
+    S14:
+      mirror_of: S14
+  twins:
+    S01: S01/default
+    S14: S14/default
+S34:
+  function: resolution
+  kind: P
+  stresses: One continuous scene sampled at different resolutions
+  params:
+    days: 5.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    2.5deg_6h:
+      res: 2.5
+      dt_hours: 6.0
+    2.5deg_3h:
+      res: 2.5
+      dt_hours: 3.0
+    2.5deg_1h:
+      res: 2.5
+      dt_hours: 1.0
+    1deg_6h:
+      res: 1.0
+      dt_hours: 6.0
+    1deg_3h:
+      res: 1.0
+      dt_hours: 3.0
+    1deg_1h:
+      res: 1.0
+      dt_hours: 1.0
+    0.25deg_6h:
+      res: 0.25
+      dt_hours: 6.0
+    0.25deg_3h:
+      res: 0.25
+      dt_hours: 3.0
+    0.25deg_1h:
+      res: 0.25
+      dt_hours: 1.0
+  twins:
+    2.5deg_3h: S34/2.5deg_6h
+    2.5deg_1h: S34/2.5deg_6h
+    1deg_6h: S34/2.5deg_6h
+    1deg_3h: S34/2.5deg_6h
+    1deg_1h: S34/2.5deg_6h
+    0.25deg_6h: S34/2.5deg_6h
+    0.25deg_3h: S34/2.5deg_6h
+    0.25deg_1h: S34/2.5deg_6h
+S35:
+  function: irregular_time
+  kind: P
+  stresses: A missing and a duplicated timestep
+  params:
+    fault: none
+    index: 10
+    days: 6.0
+    res: 2.5
+    dt_hours: 6.0
+  variants:
+    regular:
+      fault: none
+    missing:
+      fault: missing
+    duplicated:
+      fault: duplicated
+  twins:
+    missing: S35/regular
+    duplicated: S35/regular

@@ -66,9 +66,20 @@ class PacketTrack:
 class Packet(Protocol):
     """What a scene needs from a packet."""
 
-    packet_id: int
-    truth_start: float
-    truth_end: float
+    @property
+    def packet_id(self) -> int:
+        """Identity in the truth tables."""
+        ...
+
+    @property
+    def truth_start(self) -> float:
+        """Hour from which the packet counts."""
+        ...
+
+    @property
+    def truth_end(self) -> float:
+        """Hour after which it does not."""
+        ...
 
     def render(self, hours: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
         """Return ``v`` with shape (time, latitude, longitude)."""

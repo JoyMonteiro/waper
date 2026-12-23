@@ -14,7 +14,9 @@ def test_red_noise_has_the_stated_rms_memory_and_a_red_spectrum():
     lag = np.corrcoef(v[1:].ravel(), v[:-1].ravel())[0, 1]
     assert lag == pytest.approx(np.exp(-6 / 36), abs=0.05)
     power = (np.abs(np.fft.rfft(v, axis=2)) ** 2).mean(axis=(0, 1))
-    assert power[2:4].mean() > 3 * power[9:12].mean()
+    assert power[4:6].mean() > 3 * power[10:13].mean()
+    # synoptic waves must not drown in wavenumbers 1-2, or a packet tracker is never tempted
+    assert power[4:8].sum() > power[1:3].sum()
 
 
 def test_red_noise_is_deterministic_for_a_seed():

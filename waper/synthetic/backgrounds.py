@@ -22,12 +22,16 @@ def red_noise(
     *,
     rms: float = 5.0,
     memory_hours: float = 36.0,
-    spectral_slope: float = 1.5,
+    corner_wavenumber: float = 5.0,
+    spectral_slope: float = 2.0,
     max_wavenumber: int = 15,
     lat_scale: float = 10.0,
     seed: int = 0,
 ) -> np.ndarray:
-    """Gaussian noise with zonal power ∝ s^(-2·slope) and AR(1) memory.
+    """Gaussian noise, flat up to a corner wavenumber and red beyond it, with AR(1) memory.
+
+    The corner is there because ``v`` is a zonal derivative: its spectrum does not keep rising
+    towards wavenumber 1 as that of geopotential does.
 
     Every harmonic is built from Fourier modes in longitude and latitude, so the same seed
     gives the same field on any grid (for the same times).
@@ -38,7 +42,8 @@ def red_noise(
         lon: Longitudes.
         rms: Root-mean-square value (m/s), of the ensemble.
         memory_hours: e-folding time of the lag correlation.
-        spectral_slope: Amplitude of zonal wavenumber s falls as s^(-slope).
+        corner_wavenumber: s_c; wavenumber s has amplitude min(1, (s/s_c)^(−slope)).
+        spectral_slope: Amplitude falls as s^(−slope) beyond the corner.
         max_wavenumber: Highest zonal wavenumber.
         lat_scale: Meridional correlation length, in degrees.
         seed: Random seed.
@@ -46,7 +51,7 @@ def red_noise(
     rng = np.random.default_rng(seed)
     s = np.arange(1, max_wavenumber + 1)
     m = np.arange(-20, 21)  # meridional modes, m cycles per 360 degrees of latitude
-    zonal = s ** (-float(spectral_slope))
+    zonal = np.minimum(1.0, (s / corner_wavenumber) ** -spectral_slope)
     meridional = np.exp(-0.5 * (np.deg2rad(m * lat_scale)) ** 2)
     weight = zonal[:, None] * meridional[None, :]
     weight *= rms / np.sqrt((weight**2).sum())  # Re of a unit complex normal has variance 1/2 x 2
