@@ -1,0 +1,57 @@
+{
+ "provenance": {
+  "date": "2026-12-23",
+  "commit": "f39ccb0fe6a46b58c56c4cde0dbd5b9d7f9c6019",
+  "uncommitted_code": false,
+  "scenarios_sha256": "f69302df5d7ec2ab99dbddf0196b447438fea896a2cd00606626afbe18d8abdf",
+  "tracker": "legacy",
+  "suite": "real-dev",
+  "config": {
+   "debug": false,
+   "scalar_name": "v",
+   "latitude_label": "latitude",
+   "longitude_label": "longitude",
+   "time_label": "time",
+   "clip_value": 2,
+   "extrema_threshold": 10,
+   "max_latitude": 80,
+   "min_latitude": 20,
+   "node_pruning_threshold": 20,
+   "edge_pruning_threshold": 3e-05,
+   "max_edge_weight": 1,
+   "track_pruning_threshold": 8000.0,
+   "track_weight_threshold": null,
+   "cluster_max_eps_km": 3000.0,
+   "cluster_min_samples": 2,
+   "cluster_xi": 0.15,
+   "min_longitude_separation": 6.0,
+   "max_aspect_ratio": 1.5,
+   "hull_method": "per_node",
+   "hemisphere": "north",
+   "penalty_length_scale_km": 2000.0,
+   "energy_radius_km": 500.0,
+   "lat_gate": 15.0,
+   "vtk_latitude_label": "Latitude",
+   "vtk_longitude_label": "Longitude",
+   "vtk_region_label": "RegionId"
+  }
+ },
+ "windows": {
+  "apr2011": {
+   "n_steps": 168,
+   "n_tracks": 8,
+   "tracks_ge_48h": 1,
+   "longest_h": 163.0,
+   "jump_fraction": 0.6085,
+   "links": 189
+  },
+  "jan2024": {
+   "n_steps": 240,
+   "n_tracks": 7,
+   "tracks_ge_48h": 1,
+   "longest_h": 239.0,
+   "jump_fraction": 0.732,
+   "links": 250
+  }
+ }
+}

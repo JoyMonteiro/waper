@@ -5,7 +5,7 @@ wind `v`. The project owner is Joy. This file holds the working rules that are n
 from the code. Read it before doing anything else, and read the files it points to before
 proposing changes.
 
-## Where things stand (2026-12-12)
+## Where things stand (2026-12-23)
 
 - **Branch:** `feat/group-tracking`. `main` is the integration branch.
 - **Current plan:** `superpowers/plans/design/tracking_reset_plan.md`. Joy approved it on
@@ -13,11 +13,19 @@ proposing changes.
   It supersedes Design A (`graph_native_group_tracking_plan.md`), Design B
   (`union_graph_group_tracking_plan.md`) and `implementation/2026-08-13-graph-native-group-tracking.md`.
   Do not work from those.
-- **Done:** Phase 0 and Gate G0 (passed 2026-12-12; `monogenic` stays the default). Logs:
-  `datasets/experiments/2026-12-12-{envelope-marker-probe,data-audit,gate-g0}.md`.
-- **Waiting on Joy:** the verdict on the Task 0.3 figures, and what replaces the March 2024
-  holdout (`validation.nc` has no March; see the data-audit log).
-- **Next:** Phase 1 (synthetic test bed, legacy scorecard, Gate G1).
+- **Done:** Phase 0 and Gate G0 (passed 2026-12-12; `monogenic` stays the default), Phase 1 up to
+  Gate G1 (passed 2026-12-23 on the second run, after hardening S07; Joy's review of the legacy
+  scorecard is part of the gate). Logs:
+  `datasets/experiments/2026-12-12-{envelope-marker-probe,data-audit,gate-g0}.md`,
+  `2026-12-23-legacy-scorecard-gate-g1.md`.
+- **Waiting on Joy:** the G1 review and the three benchmark questions at the end of its log; the
+  draft amendment on marker relocations (`2026-12-13-amendment-draft-relocations.md`); the verdict
+  on the Task 0.3 figures; what replaces the March 2024 holdout (`validation.nc` has no March; see
+  the data-audit log).
+- **Next:** Phase 2 (packet tracker, Gate G2), after the G1 review.
+- **Benchmark:** `python -m benchmarks.run --help`. Scenes are frozen in `benchmarks/scenarios.yaml`
+  and bars in `benchmarks/bars.py`; committed legacy scorecards are in `benchmarks/baselines/`.
+  Changing a scene means re-running the baselines. `--sealed-zoo` was used once for Phase 1.
 - **Can run in parallel, in its own worktree:** the packet annotation app,
   `superpowers/plans/implementation/2026-11-14-annotation-app.md`. It is needed only at
   Phase 4.3 and touches different files from Phases 0–1.
@@ -43,7 +51,7 @@ proposing changes.
 - Everything dated **2025-01-01 or later** (the ERA5 files in `datasets/era5_300hPa/`). Sealed
   until Gate G4.
 - The **southern hemisphere of `validation.nc`**. Sealed until Gate G4.
-- Synthetic zoo seeds **100–199** (once the zoo exists): never inspect individually.
+- Synthetic zoo seeds **100–199**: never inspect individually. One pooled run per phase.
 - **Unseen until Gate G0:** April 2011 outside Apr 12–18, and `validation.nc` NH January 2024.
   Phase 0 probes stay inside Apr 12–18 2011, including any padding for time smoothing.
 
