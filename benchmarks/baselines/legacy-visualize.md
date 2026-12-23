@@ -2,6 +2,8 @@
 
 Commit `f39ccb0fe`.
 
+S13 and S16 re-judged on 2026-12-23 after Joy's decision at Gate G1 that both packets must be found. Their metrics were re-run and are unchanged.
+
 | scene | kind | bar | n_truth | n_tracks | recall | precision | idf1 | fragmentation | id_switches | weld_rate | span_rate | event_f1 | c_g_rel_error | centre_rmse_deg | jump_fraction | tracks_ge_48h |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | S01/default | P | **miss** | 1 | 7 | 0.79 | 1.00 | 0.14 | 6 | 6 | 0.00 | 0.00 | – | – | 1.83 | 0.00 | 0 |
@@ -46,7 +48,7 @@ Commit `f39ccb0fe`.
 | S13/sep_1.5_valley_75 | C | **miss** | 2 | 4 | 0.00 | 0.00 | 0.00 | 0 | 0 | – | 0.00 | – | – | – | 0.00 | 0 |
 | S13/sep_1.5_valley_90 | C | **miss** | 2 | 4 | 0.00 | 0.00 | 0.00 | 0 | 0 | – | 0.00 | – | – | – | 0.00 | 0 |
 | S13/sep_2_valley_25 | C |  | 2 | 1 | 0.00 | 0.00 | 0.00 | 0 | 0 | – | 0.83 | – | – | – | 0.00 | 1 |
-| S13/sep_2_valley_50 | C | pass | 2 | 5 | 0.03 | 0.10 | 0.02 | 1 | 1 | 0.00 | 0.90 | – | – | 3.39 | 0.13 | 0 |
+| S13/sep_2_valley_50 | C | **miss** | 2 | 5 | 0.03 | 0.10 | 0.02 | 1 | 1 | 0.00 | 0.90 | – | – | 3.39 | 0.13 | 0 |
 | S13/sep_2_valley_75 | C | pass | 2 | 10 | 0.32 | 1.00 | 0.11 | 8 | 8 | 0.00 | 0.00 | – | – | 1.65 | 0.00 | 0 |
 | S13/sep_2_valley_90 | C | pass | 2 | 10 | 0.30 | 1.00 | 0.09 | 8 | 8 | 0.00 | 0.00 | – | – | 0.87 | 0.00 | 0 |
 | S13/sep_3_valley_25 | C |  | 2 | 1 | 0.00 | 0.00 | 0.00 | 0 | 0 | – | 0.72 | – | – | – | 0.00 | 1 |

@@ -2,6 +2,10 @@
 
 Fixed when the plan was approved. A missed bar is recorded as a result; it is never a reason to
 edit this file.
+
+Amended once, by Joy's decision at Gate G1 (2026-12-23): S13 and S16 also need every packet to be
+found, that is, matched by some track in at least one scored step. A weld rate of 0 alone could be
+met by missing the packets.
 """
 
 from __future__ import annotations
@@ -67,12 +71,12 @@ def check(scene: str, m: dict[str, Any], twin: dict[str, Any] | None = None) -> 
     elif name == "S13":
         sep, valley = float(variant.split("_")[1]), float(variant.split("_")[3])
         if sep >= 1.5 and valley >= 50:
-            parts = {"weld 0": m["weld_rate"] == 0}
+            parts = {"found": m["n_missed"] == 0, "weld 0": m["weld_rate"] == 0}
     elif name in ("S14", "S15"):
         parts = {"event within 12 h": m["event_f1"] == 1.0,
                  "no extra tracks": m["n_tracks"] <= m["n_truth"]}
     elif name == "S16":
-        parts = {"weld 0": m["weld_rate"] == 0}
+        parts = {"found": m["n_missed"] == 0, "weld 0": m["weld_rate"] == 0}
     elif name == "S18":
         parts = {**_whole(m), "no id switches": m["id_switches"] == 0}
     elif name in UNBROKEN:

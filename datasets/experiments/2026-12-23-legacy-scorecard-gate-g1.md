@@ -63,11 +63,12 @@ are kept apart, but in 5 tracks each.
 | development seeds 0–99 | 314 | 0.61 | 0.56 | 0.01 | 114 | 0.12 |
 | sealed seeds 100–199, pooled | 283 | 0.63 | 0.57 | 0.03 | 93 | 0.09 |
 
-It rarely invents packets. It loses and breaks them. Over all judged scenes it passes 22 of 55.
+It rarely invents packets. It loses and breaks them. Over all judged scenes it passes 21 of 55 (22 with
+the bars as they stood before the G1 decision below).
 
 With the settings of `visualize_operating_point.yaml` (an edge threshold of 0.02 instead of 3e-5 and a
 penalty length of 4000 km instead of 2000 km) the development zoo gives IDF1 0.66, track POD 0.60, 127
-surplus tracks and a weld rate of 0.02, and 24 of 55 scenes pass. Fewer welds, slightly more breaks: S07
+surplus tracks and a weld rate of 0.02, and 23 of 55 scenes pass (24 before). Fewer welds, slightly more breaks: S07
 and S01–S02 are unchanged. The sealed seeds were not scored with it.
 
 **4. It is not invariant to changes that leave the physics alone** (bar: worst agreement ≥ 0.95).
@@ -101,7 +102,7 @@ column is lost. It may explain part of the M4 result; how much was not tested.
 
 **What this does not show.** All numbers but those in 5 are for idealised packets. Whether real packets
 are as compact as S01, and so how often finding 1 bites on real data, was not measured. Amplitude,
-size and spacing of the scenes are choices, so the 22 of 55 is a reference for the next tracker and
+size and spacing of the scenes are choices, so the 21 of 55 is a reference for the next tracker and
 not a success rate for real data.
 
 ## Decisions
@@ -121,15 +122,31 @@ not a success rate for real data.
     rate and plays no part in G1.
 - The ad hoc fields in `tests/conftest.py` were kept: they are tuned to the thresholds they test.
 
+### Gate G1 decision (2026-12-23)
+
+**Joy passed G1 and decided that the S13 and S16 bars also require both packets to be found.** The
+decision reached this session through another Claude session working for Joy, not from Joy directly.
+
+- Why: the weld rate counts tracks that move from one packet to another, so one object sitting
+  between two packets does not count. `S13/sep_2_valley_50` passed with a recall of 0.03.
+- "Found" is the criterion the other bars already use, and was my choice: every packet is matched by
+  some track in at least one scored step (`n_missed` = 0). A match is a track centre within the
+  packet's half-width in longitude and 15° in latitude.
+- It is a weak criterion, since one step is enough. `S13/sep_2_valley_90`, `sep_3_valley_75` and
+  `sep_3_valley_90` still pass, with recall 0.30–0.61 and each packet in 5 tracks. Asking for one
+  track over at least half of each packet's steps (the plan's track POD) would fail them too, but
+  would also turn S13 into a fragmentation test.
+- Re-scoring: S13 and S16 were run again with both configurations and gave the stored metrics
+  exactly. One verdict changed, `S13/sep_2_valley_50`: 22 → 21 of 55 with the defaults, 24 → 23
+  with the `visualize` settings. S16 already missed its bar with the defaults (weld rate 0.60) and
+  still passes with the `visualize` settings. G1 itself does not use the bars and is unaffected.
+- The sealed zoo was not run again.
+
 ## Next
 
-Joy's review of the scorecard, which closes G1, and three questions:
+Phase 2 (packet tracker, Gate G2). Two questions for Joy are still open:
 
-1. **The S13 and S16 bars can be met by missing the packets.** They ask only for a weld rate of 0. The weld
-   rate counts tracks that move from one packet to another, so a single object sitting between two
-   packets does not count: `S13/sep_2_valley_50` passes with a recall of 0.03. Proposal: also
-   require that both packets are found. Bars move only by Joy's decision, so nothing was changed.
-2. **S19 (crowding) and S29 (planetary waves) have no bar in §6.** Proposal: S29 as S01; S19 as the
+1. **S19 (crowding) and S29 (planetary waves) have no bar in §6.** Proposal: S29 as S01; S19 as the
    zoo.
-3. **The longitude defect of finding 6:** fix it (it changes identification output and this
+2. **The longitude defect of finding 6:** fix it (it changes identification output and this
    baseline), or leave it until the legacy tracker is retired?

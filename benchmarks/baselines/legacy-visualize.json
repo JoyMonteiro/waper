@@ -34,7 +34,8 @@
    "vtk_latitude_label": "Latitude",
    "vtk_longitude_label": "Longitude",
    "vtk_region_label": "RegionId"
-  }
+  },
+  "rejudged": "S13 and S16 re-judged on 2026-12-23 after Joy's decision at Gate G1 that both packets must be found. Their metrics were re-run and are unchanged."
  },
  "scenes": {
   "S01/default": {
@@ -1343,6 +1344,7 @@
    "bar": {
     "passed": false,
     "parts": {
+     "found": false,
      "weld 0": false
     }
    }
@@ -1377,6 +1379,7 @@
    "bar": {
     "passed": false,
     "parts": {
+     "found": false,
      "weld 0": false
     }
    }
@@ -1411,6 +1414,7 @@
    "bar": {
     "passed": false,
     "parts": {
+     "found": false,
      "weld 0": false
     }
    }
@@ -1475,8 +1479,9 @@
     "valley_depth": 0.5
    },
    "bar": {
-    "passed": true,
+    "passed": false,
     "parts": {
+     "found": false,
      "weld 0": true
     }
    }
@@ -1511,6 +1516,7 @@
    "bar": {
     "passed": true,
     "parts": {
+     "found": true,
      "weld 0": true
     }
    }
@@ -1545,6 +1551,7 @@
    "bar": {
     "passed": true,
     "parts": {
+     "found": true,
      "weld 0": true
     }
    }
@@ -1611,6 +1618,7 @@
    "bar": {
     "passed": false,
     "parts": {
+     "found": true,
      "weld 0": false
     }
    }
@@ -1645,6 +1653,7 @@
    "bar": {
     "passed": true,
     "parts": {
+     "found": true,
      "weld 0": true
     }
    }
@@ -1679,6 +1688,7 @@
    "bar": {
     "passed": true,
     "parts": {
+     "found": true,
      "weld 0": true
     }
    }
@@ -1777,6 +1787,7 @@
    "bar": {
     "passed": true,
     "parts": {
+     "found": true,
      "weld 0": true
     }
    }

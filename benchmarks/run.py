@@ -187,6 +187,8 @@ def to_markdown(card: dict[str, Any]) -> str:
     """A table a person can read."""
     p = card["provenance"]
     lines = [f"# {p['tracker']} · {p['suite']} · {p['date']}", "", f"Commit `{p['commit'][:9]}`.", ""]
+    if "rejudged" in p:
+        lines += [p["rejudged"], ""]
     columns = ["n_truth", "n_tracks", "recall", "precision", "idf1", "fragmentation", "id_switches",
                "weld_rate", "span_rate", "event_f1", "c_g_rel_error", "centre_rmse_deg",
                "jump_fraction", "tracks_ge_48h"]

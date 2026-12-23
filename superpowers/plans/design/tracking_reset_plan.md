@@ -757,13 +757,16 @@ Frozen at approval of this plan, before the new tracker exists. They are a prior
 anchored where possible to Souders' reported POD ≈ 93% / FAR ≈ 20%. **A missed bar is recorded
 in `assessments/` as a result. It is not grounds for moving the bar.**
 
+*Amended 2026-12-23 by Joy's decision at Gate G1: S13 and S16 also require that both packets are
+found, since a weld rate of 0 can be met by missing them.*
+
 | Suite | Bar |
 |---|---|
 | S01–S06, S09–S11 | exactly one tracker track per truth packet (fragmentation 0, weld 0); c_g within ±10%; centre RMSE ≤ 5° longitude |
 | S07 flicker | fragmentation 0 and ID switches 0 with up to half the nodes below `node_pruning_threshold` at any step |
-| S13 welding | weld rate 0 for valley depth ≥ 50% and separation ≥ 1.5 packet widths; full curve recorded |
+| S13 welding | both packets found and weld rate 0 for valley depth ≥ 50% and separation ≥ 1.5 packet widths; full curve recorded |
 | S14, S15 | event detected within ±12 h; no extra tracks |
-| S16, S18 | no cross-waveguide weld; identity kept through transfer |
+| S16, S18 | no cross-waveguide weld; S16: both packets found; S18: identity kept through transfer |
 | S20–S22, S24, S25 | fragmentation 0, weld 0 |
 | S27 | zero tracks ≥ 48 h in 60 simulated days |
 | S31–S35 | identical scores to their un-wrapped / NH / regular twins within 2% |
