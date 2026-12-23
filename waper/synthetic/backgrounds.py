@@ -21,7 +21,8 @@ def red_noise(
     lon: np.ndarray,
     *,
     rms: float = 5.0,
-    memory_hours: float = 36.0,
+    spectrum: Sequence[float] | None = None,
+    memory_hours: float | Sequence[float] = 36.0,
     corner_wavenumber: float = 5.0,
     spectral_slope: float = 2.0,
     max_wavenumber: int = 15,
@@ -41,7 +42,9 @@ def red_noise(
         lat: Latitudes.
         lon: Longitudes.
         rms: Root-mean-square value (m/s), of the ensemble.
-        memory_hours: e-folding time of the lag correlation.
+        spectrum: Relative variance of zonal wavenumbers 1, 2, 3, ...; replaces the corner, the slope
+            and the highest wavenumber.
+        memory_hours: e-folding time of the lag correlation, for all wavenumbers or for each one.
         corner_wavenumber: s_c; wavenumber s has amplitude min(1, (s/s_c)^(−slope)).
         spectral_slope: Amplitude falls as s^(−slope) beyond the corner.
         max_wavenumber: Highest zonal wavenumber.
@@ -49,9 +52,13 @@ def red_noise(
         seed: Random seed.
     """
     rng = np.random.default_rng(seed)
-    s = np.arange(1, max_wavenumber + 1)
+    s = np.arange(1, (max_wavenumber if spectrum is None else len(spectrum)) + 1)
     m = np.arange(-20, 21)  # meridional modes, m cycles per 360 degrees of latitude
-    zonal = np.minimum(1.0, (s / corner_wavenumber) ** -spectral_slope)
+    zonal = (np.minimum(1.0, (s / corner_wavenumber) ** -spectral_slope) if spectrum is None
+             else np.sqrt(np.asarray(spectrum, dtype=float)))
+    memory = np.atleast_1d(np.asarray(memory_hours, dtype=float))
+    if memory.size not in (1, s.size):
+        raise ValueError(f"{memory.size} memory times for {s.size} wavenumbers")
     meridional = np.exp(-0.5 * (np.deg2rad(m * lat_scale)) ** 2)
     weight = zonal[:, None] * meridional[None, :]
     weight *= rms / np.sqrt((weight**2).sum())  # Re of a unit complex normal has variance 1/2 x 2
@@ -65,7 +72,7 @@ def red_noise(
     state = draw()
     for i in range(len(hours)):
         if i:
-            rho = np.exp(-(hours[i] - hours[i - 1]) / memory_hours)
+            rho = np.exp(-(hours[i] - hours[i - 1]) / memory)[:, None]
             state = rho * state + np.sqrt(1.0 - rho**2) * draw()
         out[i] = np.einsum("sm,mj,si->ji", state * weight, along_lat, along_lon, optimize=True).real
     return out

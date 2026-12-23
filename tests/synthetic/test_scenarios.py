@@ -143,6 +143,19 @@ def test_zoo_is_within_its_ranges_and_reproducible():
     np.testing.assert_array_equal(random_scene(5).v, random_scene(5).v)
 
 
+def test_zoo_has_the_zonal_spectrum_of_era5():
+    """Shares of the variance at 20-80N, ERA5 April-December 2024 (scripts/calibrate_zoo_noise.py)."""
+    power = np.zeros(73)
+    for seed in range(40):
+        v = random_scene(seed).v.sel(latitude=slice(80, 20))
+        area = np.cos(np.deg2rad(v.latitude.values))
+        power += np.einsum("tyk,y->k", np.abs(np.fft.rfft(v.values, axis=-1)) ** 2, area)
+    share = power[1:16] / power[1:16].sum()
+    assert share[:3].sum() == pytest.approx(0.19, abs=0.04)
+    assert share[3:8].sum() == pytest.approx(0.57, abs=0.05)
+    assert share[9:].sum() == pytest.approx(0.18, abs=0.03)
+
+
 def test_zoo_packets_are_either_apart_or_declared_to_merge():
     for seed in range(20):
         scene = random_scene(seed)

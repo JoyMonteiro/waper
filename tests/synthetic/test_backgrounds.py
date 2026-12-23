@@ -31,6 +31,25 @@ def test_red_noise_is_the_same_field_on_a_finer_grid():
     np.testing.assert_allclose(b[:, :, ::2], a, atol=1e-4)
 
 
+def test_red_noise_takes_a_spectrum_and_a_memory_for_each_wavenumber():
+    spectrum, memory = (3.0, 0.0, 1.0), (240.0, 36.0, 12.0)
+    v = red_noise(np.arange(0, 24 * 400, 6.0), LAT[::6], LON, rms=4.0, spectrum=spectrum,
+                  memory_hours=memory, seed=2)
+    c = np.fft.rfft(v, axis=2)
+    power = (np.abs(c) ** 2).mean(axis=(0, 1))
+    assert v.std() == pytest.approx(4.0, rel=0.15)
+    assert power[1] / power[3] == pytest.approx(3.0, rel=0.3)
+    assert power[2] < 1e-6 * power[1] and power[4:].max() < 1e-6 * power[1]
+    for k in (1, 3):
+        lag = (c[1:, :, k] * c[:-1, :, k].conj()).mean().real / power[k]
+        assert lag == pytest.approx(np.exp(-6 / memory[k - 1]), abs=0.05)
+
+
+def test_red_noise_needs_one_memory_for_each_wavenumber():
+    with pytest.raises(ValueError, match="memory"):
+        red_noise(HOURS[:4], LAT, LON, spectrum=(1.0, 1.0), memory_hours=(1.0, 2.0, 3.0))
+
+
 def test_planetary_waves_do_not_move():
     v = planetary_waves(HOURS[:5], LAT, LON, amplitudes=(8, 6, 5))
     np.testing.assert_array_equal(v[0], v[-1])

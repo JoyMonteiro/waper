@@ -579,6 +579,14 @@ def irregular_time(fault="none", index=10, days=6.0, res=2.5, dt_hours=6.0):
 
 # --- G. the zoo --------------------------------------------------------------------------------
 
+#: Share of the variance of the zoo's noise in zonal wavenumbers 1-15, and their memory. With it the
+#: zoo, packets included, has the zonal spectrum of ERA5 v at 300 hPa, 20-80N, April-December 2024.
+#: Measured by ``scripts/calibrate_zoo_noise.py`` on 2026-12-24, before any tracker was run on it.
+ZOO_NOISE_SPECTRUM = (0.045, 0.093, 0.142, 0.099, 0.111, 0.093, 0.061, 0.046, 0.041, 0.053,
+                      0.058, 0.050, 0.042, 0.036, 0.031)
+ZOO_NOISE_MEMORY_HOURS = (226.0, 137.0, 112.0, 67.0, 55.0, 54.0, 44.0, 39.0, 34.0, 28.0,
+                          24.0, 21.0, 19.0, 18.0, 17.0)
+
 
 @dataclass(frozen=True)
 class ZooPacket(KinematicPacket):
@@ -686,7 +694,10 @@ def random_packets(seed: int, *, count: int | None = None, days: float = 15.0,
 
 
 def random_scene(seed: int, *, days: float = 15.0, res: float = 2.5, dt_hours: float = 6.0) -> Scene:
-    """One scene of the zoo: 2-6 random packets over red noise of 3-6 m/s rms.
+    """One scene of the zoo: 2-6 random packets over noise of 3-6 m/s rms.
+
+    The noise has the zonal spectrum and memory of ERA5 (``ZOO_NOISE_SPECTRUM``), but not its
+    variance, which is about four times that of the zoo.
 
     Seeds 0-99 are the development set. Seeds 100-199 are sealed: score them in aggregate, once
     per phase, and never look at one of them.
@@ -694,7 +705,8 @@ def random_scene(seed: int, *, days: float = 15.0, res: float = 2.5, dt_hours: f
     packets, events = random_packets(seed, days=days)
     grid = Grid(days, res, dt_hours)
     rms = float(np.random.default_rng([seed, 1]).uniform(3.0, 6.0))
-    noise = red_noise(grid.hours, grid.abs_lat, grid.lon, rms=rms, seed=seed)
+    noise = red_noise(grid.hours, grid.abs_lat, grid.lon, rms=rms, seed=seed,
+                      spectrum=ZOO_NOISE_SPECTRUM, memory_hours=ZOO_NOISE_MEMORY_HOURS)
     scene = compose(f"zoo/{seed}", packets, grid, background=noise, events=events)
     scene.meta["noise_rms"] = rms
     return scene
