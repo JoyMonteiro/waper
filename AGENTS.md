@@ -55,8 +55,9 @@ proposing changes.
 - SHTns 3.8 is installed (pip build against conda-forge `fftw`; it is not on conda-forge).
   `spharm` 1.0.9 is also present. New spherical-harmonic code uses SHTns; tests that need it
   skip when it is absent. `scripts/diag_riesz_examples.py` shows the SHTns calls in use.
-- Known unrelated failure: the numba/NumPy `ImportError` in `tests/interface/test_explorer.py`
-  (NumPy 2.5 is installed; datashader's numba refuses it). It does not block other work.
+- NumPy must stay below 2.5 (numba, used by datashader, refuses it; `pyproject.toml` pins it).
+  The `ImportError` this caused in `tests/interface/test_explorer.py` was fixed on 2026-12-23. If
+  it returns, look for a conda and a pip copy of NumPy installed over each other.
 - Data files are git-ignored and large (`validation.nc` is 3.9 GB). Never commit data, and do not
   start new downloads unasked. In particular, do not restart a Copernicus CDS download.
 
