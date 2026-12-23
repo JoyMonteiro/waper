@@ -74,6 +74,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Spherical harmonics for packet tracking. Builds from source and needs FFTW:
+# conda install -c conda-forge fftw
+packets = ["shtns >= 3.8"]
 dev = ["pytest >= 7.0", "pytest-cov", "mypy", "ruff", "nbstripout"]
 # Docs toolchain. `quarto` itself is not a Python package: install it separately
 # (https://quarto.org/docs/get-started/), or let the CI action do it.
@@ -180,7 +183,7 @@ show_error_codes = true
 
 [tool.setuptools]
 packages=["waper", "waper.identification", "waper.tracking", "waper.interface", "waper.io",
-          "waper.synthetic", "waper.evaluation"]
+          "waper.synthetic", "waper.evaluation", "waper.tracking.packets"]
 
 # A list of all of the optional dependencies, some of which are included in the
 # below `extras`. They can be opted into by apps.
