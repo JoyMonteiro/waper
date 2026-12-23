@@ -172,7 +172,8 @@ def compose(
         if last is not None and p.packet_id not in absorbed:
             rows.append((to_time(last), "lysis", p.packet_id, None))
     event_table = pd.DataFrame(rows, columns=EVENT_COLUMNS)
-    event_table["time"] = pd.to_datetime(event_table["time"])
+    for table in (packet_table, lineage_table, event_table):
+        table["time"] = pd.to_datetime(table["time"]).astype("datetime64[ns]")
     event_table = event_table.sort_values("time", ignore_index=True)
 
     if grid.hemisphere == "south":
