@@ -68,7 +68,7 @@ def _score(task) -> tuple[str, dict[str, Any]]:
         south = float(scene.v.latitude.max()) < 0
         tracks = (tracker.mirrored() if south else tracker).run(scene.v)
     except Exception:
-        return label, {"error": traceback.format_exc(limit=-2)}
+        return label, {"error": traceback.format_exc(limit=-2).replace(f"{Path(HERE).parent}/", "")}
     return label, {**score(scene.truth, tracks), "meta": scene.meta}
 
 

@@ -82,3 +82,9 @@ def test_every_bar_can_be_met():
     zoo = pool(score(t, _truth_as_tracks(t)) for t in truths)
     assert zoo["idf1"] >= ZOO_BARS["idf1"] and zoo["track_pod"] >= ZOO_BARS["track_pod"]
     assert zoo["track_far"] <= ZOO_BARS["track_far"] and zoo["event_f1"] == 1.0
+
+
+def test_errors_name_files_relative_to_the_repository():
+    result = run._score(("S35/duplicated", ("packets", None)))[1]
+    assert "ValueError" in result["error"]
+    assert str(run.Path(run.HERE).parent) not in result["error"]
