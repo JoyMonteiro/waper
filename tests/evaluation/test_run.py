@@ -47,3 +47,38 @@ def test_fast_subset_is_the_plans(canned):
 def test_southern_scenes_are_run_with_the_southern_configuration():
     _, m = run._score(("S33/S01", ("legacy", None)))
     assert "error" not in m and m["recall"] > 0.5
+
+
+def _truth_as_tracks(truth):
+    p = truth.packets[truth.packets.amplitude > 0.8 * 20]
+    steps = p.rename(columns={"packet_id": "track_id", "lon_c": "lon", "lat_c": "lat"})
+    events = truth.events[truth.events.kind.isin(["merge", "split"])].rename(
+        columns={"packet_id": "track_id", "other_packet_id": "other_track_id"})
+    return TrackSet(steps, events)
+
+
+def test_every_bar_can_be_met():
+    """A tracker that returns the truth passes every judged scene and the zoo."""
+    from benchmarks.bars import ZOO_BARS, check
+    from waper.evaluation.metrics import pool
+    from waper.synthetic.scenarios import CATALOGUE, random_scene
+
+    scores = {}
+    for name, spec in CATALOGUE.items():
+        for variant in spec.variants:
+            if name == "S12":
+                continue  # no bar, and another detection level
+            truth = build(name, variant, res=15.0).truth  # the truth does not depend on the grid
+            scores[f"{name}/{variant}"] = score(truth, _truth_as_tracks(truth))
+    judged = 0
+    for label, m in scores.items():
+        name, variant = label.split("/")
+        twin = CATALOGUE[name].twins.get(variant)
+        verdict = check(label, m, scores[twin] if twin else None)
+        judged += verdict["passed"] is not None
+        assert verdict["passed"] is not False, (label, verdict["parts"])
+    assert judged > 40
+    truths = [random_scene(seed, res=15.0).truth for seed in range(10)]
+    zoo = pool(score(t, _truth_as_tracks(t)) for t in truths)
+    assert zoo["idf1"] >= ZOO_BARS["idf1"] and zoo["track_pod"] >= ZOO_BARS["track_pod"]
+    assert zoo["track_far"] <= ZOO_BARS["track_far"] and zoo["event_f1"] == 1.0

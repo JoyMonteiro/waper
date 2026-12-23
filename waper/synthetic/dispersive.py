@@ -78,18 +78,20 @@ class DispersivePacket:
         cos = np.cos(np.deg2rad(self.lat0))
         return float(2 * _OMEGA * cos / EARTH_RADIUS_M * EARTH_RADIUS_M**2 * cos**2)
 
-    def _signal(self, hours: np.ndarray, lon: np.ndarray) -> np.ndarray:
-        """Complex z with shape (time, longitude)."""
+    def _signal(self, hours: np.ndarray, lon: np.ndarray, centre=None) -> np.ndarray:
+        """Complex z with shape (time, longitude).
+
+        With ``centre`` (one longitude per time), ``lon`` is the distance from it.
+        """
         s = np.arange(1, _MAX_WAVENUMBER + 1)
         a = np.exp(-0.5 * ((s - self.wavenumber) / self.bandwidth) ** 2)
         a = self.amplitude * a / a.sum()
         omega = s * np.deg2rad(deg_per_hour(self.phase_speed(s), self.lat0))  # per hour
         since = np.asarray(hours, dtype=float) - self.focus_hour
-        in_time = np.exp(-1j * np.outer(since, omega)) * np.exp(
-            -np.abs(since) / self.decay_hours
-        )[:, None]
-        in_space = np.exp(1j * np.outer(s, np.deg2rad(lon - self.lon0)))
-        return (in_time * a) @ in_space
+        origin = np.zeros_like(since) if centre is None else np.asarray(centre)
+        in_time = np.exp(1j * (np.outer(np.deg2rad(origin - self.lon0), s) - np.outer(since, omega)))
+        in_time *= np.exp(-np.abs(since) / self.decay_hours)[:, None]
+        return (in_time * a) @ np.exp(1j * np.outer(s, np.deg2rad(lon)))
 
     def render(self, hours: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
         """Return ``v`` with shape (time, latitude, longitude)."""
@@ -104,23 +106,20 @@ class DispersivePacket:
         first_guess = self.lon0 + deg_per_hour(self.group_speed(), self.lat0) * (
             hours - self.focus_hour
         )
-        lon, width, amp, signals = [], [], [], []
-        for hour, guess in zip(hours, first_guess, strict=True):
-            env = np.abs(self._signal(np.array([hour]), guess + offset)[0])
-            near = np.abs(offset) <= 60.0
-            i = int(np.nonzero(near)[0][env[near].argmax()])
-            y0, y1, y2 = env[i - 1], env[i], env[i + 1]
-            peak = guess + offset[i] + 0.25 * 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2)
-            z = self._signal(np.array([hour]), peak + offset)[0]
-            env = np.abs(z)
-            top = env[zero]
-            east = np.argmax(np.append(env[zero:], 0.0) < top / 2)
-            west = np.argmax(np.append(env[zero::-1], 0.0) < top / 2)
-            lon.append(peak)
-            width.append(0.125 * (east + west))
-            amp.append(top)
-            signals.append(z)
-        return offset, np.array(lon), np.array(width), np.array(amp), np.array(signals)
+        near = np.nonzero(np.abs(offset) <= 60.0)[0]
+        env = np.abs(self._signal(hours, offset, first_guess))
+        i = near[env[:, near].argmax(axis=1)]
+        row = np.arange(hours.size)
+        y0, y1, y2 = env[row, i - 1], env[row, i], env[row, i + 1]
+        lon = first_guess + offset[i] + 0.25 * 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2)
+        z = self._signal(hours, offset, lon)
+        env = np.abs(z)
+        amp = env[:, zero]
+        low = env < amp[:, None] / 2
+        low[:, 0] = low[:, -1] = True  # an envelope that never halves ends at the antipode
+        east = low[:, zero:].argmax(axis=1)
+        west = low[:, zero::-1].argmax(axis=1)
+        return offset, lon, 0.125 * (east + west), amp, z
 
     def track(self, hours: np.ndarray) -> PacketTrack:
         """Return the true centre, size and amplitude, read off the exact envelope."""
