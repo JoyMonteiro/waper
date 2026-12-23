@@ -16,7 +16,7 @@ from scipy.optimize import linear_sum_assignment
 from waper.synthetic.packets import deg_per_hour, wrap180
 from waper.synthetic.truth import Truth
 
-from .matching import great_circle_km, match, scored_rows
+from .matching import LAT_GATE_DEG, great_circle_km, match, scored_rows
 from .trackset import TrackSet
 
 EVENT_TOLERANCE = pd.Timedelta(hours=12)
@@ -116,15 +116,19 @@ def durations_hours(tracks: TrackSet) -> np.ndarray:
 
 
 def _span_counts(truth: Truth, tracks: TrackSet) -> tuple[int, int] | None:
-    """(steps whose extent holds two or more scored packet centres, steps with any)."""
+    """(steps whose extent holds two or more scored packet centres, steps with any).
+
+    The latitude gate of the matching is added to the extent, which is that of the graph nodes and
+    has no height when they lie on one grid row.
+    """
     if not tracks.has_extent:
         return None
     centres = truth.packets[scored_rows(truth)][["time", "lon_c", "lat_c"]]
     both = tracks.steps.reset_index(names="step").merge(centres, on="time")
     inside = (
         ((both.lon_c - both.lon_west) % 360.0 <= both.lon_east - both.lon_west)
-        & (both.lat_c >= both.lat_south)
-        & (both.lat_c <= both.lat_north)
+        & (both.lat_c >= both.lat_south - LAT_GATE_DEG)
+        & (both.lat_c <= both.lat_north + LAT_GATE_DEG)
     )
     held = both[inside].groupby("step").size()
     return int((held >= 2).sum()), len(held)

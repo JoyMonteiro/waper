@@ -42,3 +42,8 @@ def test_fast_subset_is_the_plans(canned):
     assert {m["kind"] for m in card["scenes"].values()} == {"P"}
     assert card["zoo_dev"]["scenes"] == 20
     assert not any("deg" in s and s != "S34/2.5deg_6h" for s in card["scenes"])
+
+
+def test_southern_scenes_are_run_with_the_southern_configuration():
+    _, m = run._score(("S33/S01", ("legacy", None)))
+    assert "error" not in m and m["recall"] > 0.5

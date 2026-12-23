@@ -65,14 +65,29 @@ def test_scenes_are_deterministic(name):
 
 
 def test_flicker_drops_nodes_but_not_the_packet():
-    shares = []
-    for variant in CATALOGUE["S07"].variants:
+    for variant, params in CATALOGUE["S07"].variants.items():
         scene = build("S07", variant)
         assert (scene.truth.packets.amplitude == scene.truth.packets.amplitude.iloc[0]).all()
-        shares.append(scene.meta["max_share_below_20"])
-    # "up to half the nodes below node_pruning_threshold at any step" (plan §6)
-    assert max(shares) <= 0.5
-    assert shares[-1] > 0
+        # "up to half the nodes below node_pruning_threshold at any step" (plan §6)
+        assert scene.meta["max_share_below_20"] <= 0.5
+        if params["depth"] == 0:
+            assert scene.meta["max_share_below_20"] == 0
+        if params["depth"] >= 0.6:
+            assert scene.meta["max_share_below_20"] > 0
+
+
+def test_flicker_can_separate_the_surviving_crests():
+    """Some step must leave no two neighbouring crests above 20 m/s, or a path never breaks."""
+    broken = 0
+    for variant, params in CATALOGUE["S07"].variants.items():
+        lin = build("S07", variant).truth.lineages
+        strong = lin[lin.signed_amplitude.abs() >= 20]
+        number = strong.lineage_id.str.split(":").str[1].astype(int)
+        pairs = number.groupby(strong.time).agg(lambda n: (np.diff(np.sort(n)) == 1).any())
+        broken += int((~pairs).any())
+        if params["depth"] == 0:
+            assert pairs.all()
+    assert broken >= 3
 
 
 def test_fade_lasts_as_long_as_it_says():

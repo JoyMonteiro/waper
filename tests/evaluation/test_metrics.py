@@ -147,6 +147,10 @@ def test_one_object_over_two_packets_is_a_span():
     assert len(east) and score(truth, TrackSet(wide))["span_rate"] == 1.0
     assert score(truth, TrackSet(wide.assign(lon_east=wide.lon_west + 20)))["span_rate"] == 0.0
     assert score(truth, TrackSet(mid))["span_rate"] is None
+    # crests on one grid row give an extent without height; the 15° latitude gate still applies
+    flat = wide.assign(lat_south=48.75, lat_north=48.75)
+    assert score(truth, TrackSet(flat))["span_rate"] == 1.0
+    assert score(truth, TrackSet(flat.assign(lat_south=20.0, lat_north=20.0)))["span_rate"] is None
 
 
 def test_no_truth_and_no_tracks():

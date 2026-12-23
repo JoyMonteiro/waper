@@ -201,15 +201,22 @@ def dispersive_packet(amplitude=35.0, wavenumber=7.0, bandwidth=2.0, mean_flow=1
 
 
 @_scenario("S07", "C", "Per-crest flicker across node_pruning_threshold while the packet is strong",
-           {f"depth_{d:.1f}": {"depth": d} for d in (0.2, 0.4, 0.6, 0.8)})
-def crest_flicker(depth=0.4, amplitude=42.0, half_width=45.0, memory_hours=9.0, slot_hours=18.0,
-                  c_g=22.0, c_p=8.0, seed=7, days=8.0, res=2.5, dt_hours=6.0):
-    """Each crest is scaled by 1 − depth · (1 + u)/2 · gate.
+           {"depth_0": {"depth": 0.0},
+            **{f"depth_{d:.1f}_seed_{s}": {"depth": d, "seed": s}
+               for d, seeds in ((0.4, (0, 1, 2)), (0.6, (13, 25, 31)), (0.8, (25, 31, 63)))
+               for s in seeds}})
+def crest_flicker(depth=0.6, seed=0, amplitude=42.0, half_width=45.0, memory_hours=9.0,
+                  c_g=22.0, c_p=8.0, days=8.0, res=2.5, dt_hours=6.0):
+    """Each crest is scaled by 1 − depth · dip, the dip being its own.
 
-    u in (0, 1) is the crest's own AR(1) series. The gate opens for ``slot_hours`` (three steps)
-    and is open for one crest in three at a time, so neighbours never dip together and the packet
-    stays strong. ``meta["max_share_below_20"]`` is the largest share, over timesteps, of the
+    A crest's dip is 0 while its AR(1) series u (uniform in 0-1) is below 0.6 and rises to 1 at
+    u = 0.85, so it is down about a third of the time, for one to three steps, whatever its
+    neighbours do. ``meta["max_share_below_20"]`` is the largest share, over timesteps, of the
     crests at 20 m/s or more without flicker that are below 20 m/s with it.
+
+    The seeds in the catalogue are the first ones, from 0, for which that share is above zero and
+    never more than one half: the case the bar of plan §6 is stated for. They were chosen from
+    the truth alone. Depth 0 is the control: a break there is not caused by flicker.
     """
     from scipy.special import ndtr
 
@@ -220,11 +227,8 @@ def crest_flicker(depth=0.4, amplitude=42.0, half_width=45.0, memory_hours=9.0, 
         i = min(int(hour), len(u) - 2)
         w = hour - i
         row = (1 - w) * u[i] + w * u[i + 1]
-        number = np.asarray(number)
-        since = (hour / slot_hours - number % 3) % 3.0
-        gate = np.where(since < 1.0, np.sin(np.pi * since) ** 2, 0.0)
-        strength = 0.5 * (1.0 + row[np.clip(number + offset, 0, columns - 1)])
-        return 1.0 - depth * strength * gate
+        own = row[np.clip(np.asarray(number) + offset, 0, columns - 1)]
+        return 1.0 - depth * np.clip((own - 0.6) / 0.25, 0.0, 1.0)
 
     kw = {"c_g": c_g, "c_p": c_p, "amplitude": amplitude, "half_width": half_width}
     scene = _single(days=days, res=res, dt_hours=dt_hours, crest_factor=factor, **kw)

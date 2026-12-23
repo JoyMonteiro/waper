@@ -12,7 +12,7 @@ GOOD = {"fragmentation": 0, "id_switches": 0, "weld_rate": 0.0, "n_tracks": 1, "
     ("S01/default", {"fragmentation": 1}), ("S01/default", {"n_tracks": 2}),
     ("S01/default", {"c_g_rel_error": 0.11}), ("S01/default", {"c_g_rel_error": None}),
     ("S01/default", {"centre_rmse_deg": 5.1}), ("S01/default", {"n_missed": 1}),
-    ("S07/depth_0.4", {"id_switches": 1}), ("S13/sep_1.5_valley_50", {"weld_rate": 0.5}),
+    ("S07/depth_0.4_seed_0", {"id_switches": 1}), ("S13/sep_1.5_valley_50", {"weld_rate": 0.5}),
     ("S13/sep_1.5_valley_50", {"weld_rate": None}), ("S14/default", {"event_f1": 0.0}),
     ("S27/rms_5", {"tracks_ge_48h": 1}), ("S18/default", {"fragmentation": 1}),
     ("S31/dateline", {"idf1": 0.97}),

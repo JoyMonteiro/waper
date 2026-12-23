@@ -88,26 +88,46 @@ S07:
   kind: C
   stresses: Per-crest flicker across node_pruning_threshold while the packet is strong
   params:
-    depth: 0.4
+    depth: 0.6
+    seed: 0
     amplitude: 42.0
     half_width: 45.0
     memory_hours: 9.0
-    slot_hours: 18.0
     c_g: 22.0
     c_p: 8.0
-    seed: 7
     days: 8.0
     res: 2.5
     dt_hours: 6.0
   variants:
-    depth_0.2:
-      depth: 0.2
-    depth_0.4:
+    depth_0:
+      depth: 0.0
+    depth_0.4_seed_0:
       depth: 0.4
-    depth_0.6:
+      seed: 0
+    depth_0.4_seed_1:
+      depth: 0.4
+      seed: 1
+    depth_0.4_seed_2:
+      depth: 0.4
+      seed: 2
+    depth_0.6_seed_13:
       depth: 0.6
-    depth_0.8:
+      seed: 13
+    depth_0.6_seed_25:
+      depth: 0.6
+      seed: 25
+    depth_0.6_seed_31:
+      depth: 0.6
+      seed: 31
+    depth_0.8_seed_25:
       depth: 0.8
+      seed: 25
+    depth_0.8_seed_31:
+      depth: 0.8
+      seed: 31
+    depth_0.8_seed_63:
+      depth: 0.8
+      seed: 63
   twins: {}
 S08:
   function: fade_and_return

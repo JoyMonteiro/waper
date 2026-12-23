@@ -24,6 +24,10 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
+# one thread per worker process: the workers already fill the machine
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_name, "1")
+
 HERE = Path(__file__).parent
 DEV_SEEDS, SEALED_SEEDS = range(100), range(100, 200)
 FAST_SEEDS = range(20)
@@ -60,7 +64,9 @@ def _score(task) -> tuple[str, dict[str, Any]]:
 
     scene = _scene(label)
     try:
-        tracks = make_tracker(*tracker_args).run(scene.v)
+        tracker = make_tracker(*tracker_args)
+        south = float(scene.v.latitude.max()) < 0
+        tracks = (tracker.mirrored() if south else tracker).run(scene.v)
     except Exception:
         return label, {"error": traceback.format_exc(limit=-2)}
     return label, {**score(scene.truth, tracks), "meta": scene.meta}
