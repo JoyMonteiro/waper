@@ -7,10 +7,14 @@ run. ``track`` runs the total band (n 4-24) and the zonal field and writes ``tra
 ``hours.csv`` and ``fates.csv``; it prints only when and where each packet is, never its strength. ``movie`` draws v,
 coastlines and the tracks of 24 h or more with their last 48 h, on two overlapping halves of the
 hemisphere. Needs ffmpeg and cartopy's 110 m coastline on disk.
+
+The environment variable JUDGE_MONTH (default 2024-11) takes the same days of another month; it was added
+for ``2026-12-24-wavetrain-labels.md``. Data from 2025 on is sealed and refused.
 """
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -35,11 +39,14 @@ from waper.tracking.packets.tracker import track_packets
 REPO = Path(__file__).resolve().parents[1]
 HALVES = ((-20, 190), (170, 380))
 STATE: dict = {}
+MONTH = os.environ.get("JUDGE_MONTH", "2024-11")
+if not "2024-04" <= MONTH <= "2024-12":
+    raise ValueError(f"{MONTH} is outside the development data (2024-04 to 2024-12)")
 
 
 def load():
-    return load_v(REPO / "datasets/era5_300hPa/1deg_hourly/v300_202411.nc", start="2024-11-12T00",
-                  end="2024-11-18T23", coarsen=None).load()
+    return load_v(REPO / f"datasets/era5_300hPa/1deg_hourly/v300_{MONTH.replace('-', '')}.nc",
+                  start=f"{MONTH}-12T00", end=f"{MONTH}-18T23", coarsen=None).load()
 
 
 def run(name: str):
@@ -117,7 +124,7 @@ def draw(k: int) -> None:
         ax.set_xticklabels([f"{x}°E" if x <= 180 else f"{360 - x}°W" if x < 360 else f"{x - 360}°E"
                             for x in ticks])
         ax.tick_params(labelsize=13)
-    fig.text(0.1, 0.945, f"{now:%d November 2024, %H} UTC", fontsize=22, weight="bold")
+    fig.text(0.1, 0.945, f"{now:%d %B %Y, %H} UTC", fontsize=22, weight="bold")
     fig.text(0.1, 0.915, "v at 300 hPa. Red: southerly, blue: northerly", fontsize=14)
     fig.savefig(f"{STATE['folder']}/{k:04d}.png")
     plt.close(fig)
