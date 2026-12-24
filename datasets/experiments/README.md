@@ -56,3 +56,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-24 — the low end of the total band, and removing slow planetary waves (exploration; the filter fails)](2026-12-24-total-band-low-end.md)
 - [2026-12-24 — the zoo's noise recalibrated to ERA5; baselines re-run (the zoo is harder for the packet tracker)](2026-12-24-zoo-noise-recalibration.md)
 - [2026-12-24 — tilted packets in the zoo; the field n ≥ 4, k ≤ 11 (no field meets the zoo bars)](2026-12-24-hybrid-band-tilted-zoo.md)
+- [2026-12-24 — zonal against total-band packets in April 2011 (the zonal field loses short waves south of 45°N, not tilted ones)](2026-12-24-zonal-vs-total-band-april.md)
