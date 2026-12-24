@@ -62,7 +62,8 @@ v at 20–80°, packets included:
 | Nov–Dec 2024 | 20.6% | 13.8% |
 | April 12–18 2011 (7 days, so "slow" is poorly defined) | 16.8% | 13.2% |
 
-**5. With that share brought near the real one, n 4–24 meets the zoo bars with no filter.** Only
+**5. (Superseded the same day by `2026-12-24-zoo-noise-recalibration.md`: this does not hold once the whole
+spectrum is matched.) With that share brought near the real one, n 4–24 meets the zoo bars with no filter.** Only
 the variance of waves 1–3 of the noise was changed:
 
 | factor | share of waves 1–3 | IDF1 | POD | FAR |

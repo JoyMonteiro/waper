@@ -1,6 +1,6 @@
-# packets · synthetic · 2026-12-23
+# packets · synthetic · 2026-12-24
 
-Commit `e0310aa04`.
+Commit `d745173f4`.
 
 | scene | kind | bar | n_truth | n_tracks | recall | precision | idf1 | fragmentation | id_switches | weld_rate | span_rate | event_f1 | c_g_rel_error | centre_rmse_deg | jump_fraction | tracks_ge_48h |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -106,4 +106,4 @@ Commit `e0310aa04`.
 
 | zoo | scenes | n_truth | n_tracks | idf1 | track_pod | track_far | recall | precision | fragmentation | weld_rate | span_rate | jump_fraction |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| zoo_dev | 100 | 314 | 809 | 0.69 | 0.82 | 0.09 | 0.98 | 0.83 | 281 | 0.01 | – | 0.06 |
+| zoo_dev | 100 | 314 | 896 | 0.62 | 0.80 | 0.14 | 0.98 | 0.72 | 322 | 0.03 | – | 0.06 |

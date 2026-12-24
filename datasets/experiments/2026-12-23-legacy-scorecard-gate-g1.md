@@ -1,5 +1,8 @@
 # 2026-12-23 — the legacy scorecard and Gate G1
 
+> Zoo and metamorphic numbers here are from before the zoo's noise was recalibrated on 2026-12-24
+> (`2026-12-24-zoo-noise-recalibration.md`). The scorecards they describe are at commit `9244413`.
+
 ## Question
 
 Plan §7, Phase 1 and Gate G1: does the synthetic benchmark fail the tracker we know is broken, and

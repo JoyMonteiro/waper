@@ -54,3 +54,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-23 — the legacy scorecard and Gate G1 (passes on the second run, after hardening S07)](2026-12-23-legacy-scorecard-gate-g1.md)
 - [2026-12-23 — the packet tracker and Gate G2 (fails; the monogenic amplitude follows the crests)](2026-12-23-packet-tracker-gate-g2.md)
 - [2026-12-24 — the low end of the total band, and removing slow planetary waves (exploration; the filter fails)](2026-12-24-total-band-low-end.md)
+- [2026-12-24 — the zoo's noise recalibrated to ERA5; baselines re-run (the zoo is harder for the packet tracker)](2026-12-24-zoo-noise-recalibration.md)

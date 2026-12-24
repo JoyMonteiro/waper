@@ -1,5 +1,8 @@
 # 2026-12-23 — the packet tracker and Gate G2 (fails)
 
+> Zoo and metamorphic numbers here are from before the zoo's noise was recalibrated on 2026-12-24
+> (`2026-12-24-zoo-noise-recalibration.md`). The scorecards of this gate run are at commit `9244413`.
+
 ## Question
 
 Plan §7, Phase 2 and Gate G2: does the packet tracker, with the defaults of plan §4.3, meet the

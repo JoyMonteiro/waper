@@ -5,7 +5,7 @@ wind `v`. The project owner is Joy. This file holds the working rules that are n
 from the code. Read it before doing anything else, and read the files it points to before
 proposing changes.
 
-## Where things stand (2026-12-23)
+## Where things stand (2026-12-24)
 
 - **Branch:** `feat/group-tracking`. `main` is the integration branch.
 - **Current plan:** `superpowers/plans/design/tracking_reset_plan.md`. Joy approved it on
@@ -24,6 +24,9 @@ proposing changes.
   `waper/tracking/packets/`), but the default monogenic amplitude dips between crests and breaks
   packets. Do not start Phase 3. Waiting on Joy: which amplitude field to use, and the S07/S13 conflict.
   Log: `2026-12-23-packet-tracker-gate-g2.md`. The Phase 2 sealed-zoo run is unused.
+- **Zoo noise recalibrated to ERA5 (Joy's decision, 2026-12-24), baselines re-run.** Zoo scores from before
+  `d745173` cannot be compared with later ones. No amplitude field tried meets the zoo bars on it.
+  Log: `2026-12-24-zoo-noise-recalibration.md`.
 - **Benchmark:** `python -m benchmarks.run --help`. Scenes are frozen in `benchmarks/scenarios.yaml`
   and bars in `benchmarks/bars.py`; committed scorecards are in `benchmarks/baselines/`.
   Changing a scene means re-running the baselines. `--sealed-zoo` was used once for Phase 1.
