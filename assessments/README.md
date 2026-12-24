@@ -62,4 +62,5 @@ out" item here so nobody has to read the full daily history to avoid a known dea
 - [2026-12-23](2026-12-23.md) — gate record: the packet tracker fails G2, mostly because the monogenic
   amplitude dips between crests (no judgement by Joy yet)
 - [2026-12-24](2026-12-24.md) — Joy on six April 2011 packets: 10, 12, 17 reasonable (the zonal field loses or shortens them),
-  18, 19, 20 least like RWPs (the total band tracks them)
+  18, 19, 20 least like RWPs (the total band tracks them);
+  November 2024: the total band splits what Joy reads as one wavetrain into several tracks
