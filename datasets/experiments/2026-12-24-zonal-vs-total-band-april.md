@@ -56,6 +56,25 @@ an amplitude of 18 m/s where |v| does not exceed 16 m/s within 1000 km.
 **4. Neither field gives smooth tracks here.** Moves of more than 1000 km between markers, always across a gap of
 3–12 h: 7 zonal (908 marker hours), 6 total band (1409).
 
+**5. Joy's reading of six packets, and what goes with it (post hoc).** 10, 12 and 17 are reasonable; 18, 19 and 20 look least like
+RWPs (`assessments/2026-12-24.md`). `scripts/describe_april_packets.py FIELDS_DIR` (output `describe.txt`), medians over marker hours:
+
+| Packet | Joy | crests in a row over 10 m/s | amplitude n 4–24, m/s | zonal amplitude, m/s | amplitude × cos φ / cos 45°, m/s |
+|---|---|---|---|---|---|
+| 10 | reasonable | 5 | 27.2 | 19.0 | 33.9 |
+| 12 | reasonable | 4 | 32.3 | 20.1 | 32.2 |
+| 17 | reasonable | 4 | 35.6 | 20.4 | 42.4 |
+| 18 | least like an RWP | 6 | 25.1 | 16.4 | 25.7 |
+| 19 | least like an RWP | 5 | 22.0 | 17.3 | 23.2 |
+| 20 | least like an RWP | 3 | 25.8 | 15.1 | 28.3 |
+
+- The number of crests does not separate the two groups. This also corrects "mostly one trough and one ridge" under Limits: that was
+  read from the maps, and the count does not support it.
+- Strength does, by 1.4 m/s unweighted and 3.9 m/s with the weight applied to the finished tracks. Of the 15 packets the
+  weight also ranks 11 and 16 (71–74°N) last, but puts 2 (67°N) and 7 (56°N) just below 20.
+- This is weak evidence: three against three separate perfectly by chance once in 20 for a given measure and direction, and several measures
+  were looked at. No threshold should be set from it.
+
 ## Limits
 
 - One week, 15 packets. It shows what is lost, not how often.
@@ -68,5 +87,5 @@ None. The amplitude field is Joy's.
 
 ## Next
 
-Joy: look at `maps.png` and say which of 10, 12, 17, 18, 19 and 20 should be tracked. If most of them should, k 3–11 is the
-wrong band for this purpose; if not, the zonal field loses little of value in this week.
+Joy's reading is in (finding 5) and it is mixed: the zonal field loses three reasonable packets, the total band keeps three doubtful ones.
+To test on packets not used here: does the weighted strength of finished total-band tracks separate RWPs from the rest?
