@@ -59,3 +59,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-24 — zonal against total-band packets in April 2011 (the zonal field loses short waves south of 45°N, not tilted ones)](2026-12-24-zonal-vs-total-band-april.md)
 - [2026-12-24 — weighting v by cos(latitude) (removes the polar packets in April 2011; more false tracks on the zoo)](2026-12-24-cosine-weight.md)
 - [2026-12-24 — do Joy's wave packets rank above the rest? A blind test on 12–18 November 2024 (undecided; the tracker splits what Joy reads as one wavetrain)](2026-12-24-november-judgement.md)
+- [2026-12-24 — does the crest–trough graph link the peaks Joy reads as one wavetrain? (the fixed rule fails; the links by day look right for all but one group)](2026-12-24-graph-links.md)
