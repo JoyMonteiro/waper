@@ -11,7 +11,7 @@ Kinds: **P** is judged against a bar, **C** is a recorded curve, **X** only docu
 from __future__ import annotations
 
 import inspect
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -587,6 +587,12 @@ ZOO_NOISE_SPECTRUM = (0.045, 0.093, 0.142, 0.099, 0.111, 0.093, 0.061, 0.046, 0.
 ZOO_NOISE_MEMORY_HOURS = (226.0, 137.0, 112.0, 67.0, 55.0, 54.0, 44.0, 39.0, 34.0, 28.0,
                           24.0, 21.0, 19.0, 18.0, 17.0)
 
+#: Standard deviation (degrees) of the tilt of the zoo's packets, poleward and equatorward alike.
+#: With it the waves of the zoo lean as much as those of ERA5 v at 300 hPa, 25-70N, April-December
+#: 2024. Measured by ``scripts/calibrate_zoo_tilt.py`` on 2026-12-24, before any tracker was run.
+ZOO_TILT_SD = 27.0
+ZOO_TILT_MAX = 60.0
+
 
 @dataclass(frozen=True)
 class ZooPacket(KinematicPacket):
@@ -609,10 +615,10 @@ def _draw_packet(rng, ident: int, total: float, peak) -> ZooPacket:
     )
 
 
-def _apart(a: ZooPacket, b: ZooPacket) -> bool:
+def _apart(a: ZooPacket, b: ZooPacket, margin: float = 0.0) -> bool:
     """Far enough apart, at every common hour, that nobody would call them one packet.
 
-    Either 25° of latitude, or 1.5 times the sum of the half-widths in longitude, which leaves a
+    Either 25° of latitude (and ``margin``), or 1.5 times the sum of the half-widths in longitude, which leaves a
     valley of about 58% between two equal Gaussians.
     """
     hours = np.arange(max(a.truth_start, b.truth_start), min(a.truth_end, b.truth_end), 3.0)
@@ -621,7 +627,7 @@ def _apart(a: ZooPacket, b: ZooPacket) -> bool:
     ta, tb = a.track(hours), b.track(hours)
     gap = np.abs(wrap180(ta.lon - tb.lon))
     return bool(np.all(
-        (np.abs(ta.lat - tb.lat) >= 25.0) | (gap >= 1.5 * (ta.half_width + tb.half_width))))
+        (np.abs(ta.lat - tb.lat) >= 25.0 + margin) | (gap >= 1.5 * (ta.half_width + tb.half_width))))
 
 
 def _merging_partner(rng, host: ZooPacket, ident: int):
@@ -693,8 +699,60 @@ def random_packets(seed: int, *, count: int | None = None, days: float = 15.0,
     return packets, events
 
 
-def random_scene(seed: int, *, days: float = 15.0, res: float = 2.5, dt_hours: float = 6.0) -> Scene:
-    """One scene of the zoo: 2-6 random packets over noise of 3-6 m/s rms.
+def _reach(p: KinematicPacket) -> float:
+    """Degrees of latitude from the centre to the point of the axis where the envelope halves."""
+    return abs(float(p.axis_slope) * float(p.half_width))  # type: ignore[arg-type]
+
+
+def _lean(p: ZooPacket, angle: float) -> ZooPacket:
+    """Turn a packet about its centre, ``angle`` degrees poleward of east.
+
+    Its length, width and wavelength are kept, measured in degrees of arc at its latitude, and its
+    crests stay at right angles to its axis. That is the geometry of a stationary Rossby wave,
+    whose energy travels along the wavevector: poleward for a positive angle, equatorward for a
+    negative one. The centre stays on its latitude circle and moves at the same speed.
+    """
+    if angle == 0:
+        return replace(p, stated={**p.stated, "tilt": 0.0})
+    a, squeeze = np.deg2rad(angle), np.cos(np.deg2rad(float(p.lat0)))  # type: ignore[arg-type]
+    return replace(
+        p, wavenumber=float(p.wavenumber / np.cos(a)),
+        half_width=float(p.half_width * np.cos(a)),
+        lat_half=float(p.lat_half / np.cos(a)),
+        axis_slope=float(np.tan(a) * squeeze),
+        phase_tilt=float(-np.sin(a) * np.cos(a) / squeeze), stated={**p.stated, "tilt": angle})
+
+
+def lean_packets(packets: Sequence[ZooPacket], events, seed: int, *, sd: float = ZOO_TILT_SD,
+                 angles: Sequence[float] | None = None) -> list[ZooPacket]:
+    """Tilt the packets of a zoo scene; everything else about them stays as drawn.
+
+    The angles are normal with mean 0 and standard deviation ``sd``. They are cut at 60 degrees,
+    and where the axis would leave 15-80 degrees latitude before the envelope has halved. Two packets
+    that merge stay upright, since they share a waveguide. So does a packet that would otherwise
+    come close to one at another latitude.
+    """
+    if angles is None:
+        angles = np.random.default_rng([seed, 2]).normal(0.0, sd, len(packets)).tolist()
+    merging = {i for _, _, *pair in events for i in pair}
+    out = [_lean(p, 0.0) for p in packets]
+    for n, (p, angle) in enumerate(zip(packets, angles, strict=True)):
+        if p.packet_id in merging:
+            continue
+        lat = float(p.lat0)  # type: ignore[arg-type]
+        length = float(p.half_width) * np.cos(np.deg2rad(lat))  # type: ignore[arg-type]
+        room = np.rad2deg(np.arcsin(min(1.0, min(lat - 15.0, 80.0 - lat) / length)))
+        limit = min(ZOO_TILT_MAX, float(room))
+        new = _lean(p, float(np.clip(angle, -limit, limit)))
+        if all(_apart(new, old, margin=_reach(new) + _reach(old))
+               for m, old in enumerate(out) if m != n and new.stated["tilt"]):
+            out[n] = new
+    return out
+
+
+def random_scene(seed: int, *, days: float = 15.0, res: float = 2.5, dt_hours: float = 6.0,
+                 tilt_sd: float = ZOO_TILT_SD) -> Scene:
+    """One scene of the zoo: 2-6 random packets, most of them tilted, over noise of 3-6 m/s rms.
 
     The noise has the zonal spectrum and memory of ERA5 (``ZOO_NOISE_SPECTRUM``), but not its
     variance, which is about four times that of the zoo.
@@ -702,11 +760,13 @@ def random_scene(seed: int, *, days: float = 15.0, res: float = 2.5, dt_hours: f
     Seeds 0-99 are the development set. Seeds 100-199 are sealed: score them in aggregate, once
     per phase, and never look at one of them.
     """
-    packets, events = random_packets(seed, days=days)
+    drawn, events = random_packets(seed, days=days)
+    packets = lean_packets(drawn, events, seed, sd=tilt_sd)
     grid = Grid(days, res, dt_hours)
     rms = float(np.random.default_rng([seed, 1]).uniform(3.0, 6.0))
     noise = red_noise(grid.hours, grid.abs_lat, grid.lon, rms=rms, seed=seed,
                       spectrum=ZOO_NOISE_SPECTRUM, memory_hours=ZOO_NOISE_MEMORY_HOURS)
     scene = compose(f"zoo/{seed}", packets, grid, background=noise, events=events)
     scene.meta["noise_rms"] = rms
+    scene.meta["tilts"] = {str(p.packet_id): round(p.stated["tilt"], 1) for p in packets}
     return scene

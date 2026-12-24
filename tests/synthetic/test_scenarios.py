@@ -1,8 +1,10 @@
 """The catalogue: complete, frozen, valid, and each scenario poses the problem it claims to."""
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
+import xarray as xr
 import yaml
 
 from waper.synthetic.packets import wrap180
@@ -10,6 +12,7 @@ from waper.synthetic.scenarios import (
     CATALOGUE,
     build,
     catalogue_as_dict,
+    lean_packets,
     random_packets,
     random_scene,
 )
@@ -134,7 +137,7 @@ def test_zoo_is_within_its_ranges_and_reproducible():
         p = scene.truth.packets
         counts.append(p.packet_id.nunique())
         kinds += list(scene.truth.events.kind)
-        assert p.half_width_deg.between(20, 50).all()
+        assert p.half_width_deg.between(10, 50).all()  # a packet tilted by 60 degrees is half as long
         assert p.amplitude.max() <= 50
         assert all(15 <= q.stated["c_g"] <= 35 or q.stated.get("merges") for q in packets)
         assert all(2 <= q.stated["days"] <= 10 for q in packets)
@@ -154,6 +157,49 @@ def test_zoo_has_the_zonal_spectrum_of_era5():
     assert share[:3].sum() == pytest.approx(0.19, abs=0.04)
     assert share[3:8].sum() == pytest.approx(0.57, abs=0.05)
     assert share[9:].sum() == pytest.approx(0.18, abs=0.03)
+
+
+def test_zoo_packets_lean_poleward_and_equatorward_and_are_otherwise_unchanged():
+    angles = []
+    for seed in range(40):
+        upright, events = random_packets(seed)
+        leaning = lean_packets(upright, events, seed, sd=30.0)
+        merging = {i for _, _, *pair in events for i in pair}
+        for a, b in zip(upright, leaning, strict=True):
+            angle = b.stated["tilt"]
+            angles.append(angle)
+            assert abs(angle) <= 60 and (a.packet_id not in merging or angle == 0)
+            assert (a.lon0, a.lat0, a.c_g, a.c_p, a.phase0) == (b.lon0, b.lat0, b.c_g, b.c_p, b.phase0)
+            assert b.half_width == pytest.approx(a.half_width * np.cos(np.deg2rad(angle)))
+            end = a.half_width * np.cos(np.deg2rad(a.lat0)) * np.sin(np.deg2rad(angle))
+            assert 14.9 <= a.lat0 + end <= 80.1 and 14.9 <= a.lat0 - end <= 80.1
+    angles = np.array(angles)
+    assert (angles > 10).sum() > 20 and (angles < -10).sum() > 20
+    scene = random_scene(3)
+    assert set(scene.meta["tilts"]) == {str(i) for i in scene.truth.packets.packet_id.unique()}
+
+
+@pytest.mark.parametrize("angle", [-50.0, 0.0, 35.0])
+def test_a_leaning_packet_has_its_axis_and_wavevector_at_the_stated_angle(angle):
+    pytest.importorskip("shtns")
+    from waper.tracking.packets.amplitude import Monogenic
+
+    one = next(p for p in random_packets(0)[0])
+    one = replace(one, lon0=180.0, lat0=45.0, c_g=0.0, c_p=0.0, amplitude=30.0, half_width=30.0,
+                  lat_half=8.0, wavenumber=7.0, phase0=90.0)  # v = 0 at the centre
+    (packet,) = lean_packets([one], [], 0, angles=[angle])
+    lat, lon = np.arange(89.5, 0, -1.0), np.arange(360.0)
+    v = xr.DataArray(packet.render(np.array([0.0]), lat, lon), dims=("time", "latitude", "longitude"),
+                     coords={"time": [np.datetime64("2000-01-01", "ns")], "latitude": lat,
+                             "longitude": lon})
+    at_centre = Monogenic().orientation(v).sel(latitude=45.5, longitude=180.0).item()
+    assert at_centre == pytest.approx(angle, abs=6.0)
+    arc, squeeze = 30.0 * np.cos(np.deg2rad(45.0)), np.cos(np.deg2rad(45.0))
+    for side in (-1, 1):  # the envelope halves 30 degrees of longitude away, measured along the axis
+        x = 180.0 + side * arc * np.cos(np.deg2rad(angle)) / squeeze
+        y = 45.0 + side * arc * np.sin(np.deg2rad(angle))
+        half = packet.envelope(np.array([0.0]), np.array([y]), np.array([x])).item()
+        assert half == pytest.approx(15.0, abs=0.1)
 
 
 def test_zoo_packets_are_either_apart_or_declared_to_merge():
