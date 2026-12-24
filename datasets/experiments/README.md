@@ -58,3 +58,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-24 — tilted packets in the zoo; the field n ≥ 4, k ≤ 11 (no field meets the zoo bars)](2026-12-24-hybrid-band-tilted-zoo.md)
 - [2026-12-24 — zonal against total-band packets in April 2011 (the zonal field loses short waves south of 45°N, not tilted ones)](2026-12-24-zonal-vs-total-band-april.md)
 - [2026-12-24 — weighting v by cos(latitude) (removes the polar packets in April 2011; more false tracks on the zoo)](2026-12-24-cosine-weight.md)
+- [2026-12-24 — do Joy's wave packets rank above the rest? A blind test on 12–18 November 2024 (awaiting Joy's judgement)](2026-12-24-november-judgement.md)
