@@ -1,5 +1,8 @@
 # 2026-12-24 — the zoo's noise recalibrated to ERA5; baselines re-run
 
+> The zoo changed again later the same day: its packets now lean (`2026-12-24-hybrid-band-tilted-zoo.md`). The scorecards
+> described here are at commit `14ec2ad`.
+
 ## Question
 
 Joy decided on 2026-12-24, after Gate G2 failed, that the zoo's background noise be calibrated to ERA5

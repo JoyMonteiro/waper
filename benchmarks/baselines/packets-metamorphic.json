@@ -1,7 +1,7 @@
 {
  "provenance": {
   "date": "2026-12-24",
-  "commit": "d745173f4d65ea9e5919617c8ef3f4265c27f2f3",
+  "commit": "d2e73e142edb380b9792c61f41a85cc205c58c30",
   "uncommitted_code": false,
   "scenarios_sha256": "f69302df5d7ec2ab99dbddf0196b447438fea896a2cd00606626afbe18d8abdf",
   "tracker": "packets",
@@ -57,8 +57,8 @@
  },
  "properties": {
   "M1": {
-   "mean": 0.9575,
-   "worst": 0.8498,
+   "mean": 0.9702,
+   "worst": 0.8294,
    "passed": false,
    "scenes": {
     "S01/default": {
@@ -71,28 +71,28 @@
      "sigma_1ms": 0.9606
     },
     "zoo/0": {
-     "sigma_1ms": 0.9748
+     "sigma_1ms": 0.9914
     },
     "zoo/1": {
-     "sigma_1ms": 0.9758
+     "sigma_1ms": 1.0
     },
     "zoo/2": {
-     "sigma_1ms": 0.9745
+     "sigma_1ms": 0.9701
     },
     "zoo/3": {
-     "sigma_1ms": 0.8721
+     "sigma_1ms": 1.0
     },
     "zoo/4": {
-     "sigma_1ms": 0.9861
+     "sigma_1ms": 0.8746
     },
     "zoo/5": {
-     "sigma_1ms": 0.8498
+     "sigma_1ms": 0.9868
     },
     "zoo/6": {
-     "sigma_1ms": 0.9942
+     "sigma_1ms": 1.0
     },
     "zoo/7": {
-     "sigma_1ms": 0.8601
+     "sigma_1ms": 0.8294
     },
     "zoo/8": {
      "sigma_1ms": 1.0
@@ -103,8 +103,8 @@
    }
   },
   "M2": {
-   "mean": 0.8957,
-   "worst": 0.5165,
+   "mean": 0.8765,
+   "worst": 0.4286,
    "passed": false,
    "scenes": {
     "S01/default": {
@@ -120,50 +120,50 @@
      "every_6h": 0.9524
     },
     "zoo/0": {
-     "every_3h": 0.9687,
-     "every_6h": 0.8796
+     "every_3h": 0.9927,
+     "every_6h": 0.8826
     },
     "zoo/1": {
-     "every_3h": 0.9139,
-     "every_6h": 0.8559
+     "every_3h": 0.9095,
+     "every_6h": 0.8848
     },
     "zoo/2": {
-     "every_3h": 0.9366,
-     "every_6h": 0.8593
+     "every_3h": 0.8764,
+     "every_6h": 0.6273
     },
     "zoo/3": {
-     "every_3h": 0.9966,
-     "every_6h": 0.6897
+     "every_3h": 0.9967,
+     "every_6h": 0.6939
     },
     "zoo/4": {
-     "every_3h": 0.981,
-     "every_6h": 0.6639
+     "every_3h": 0.9861,
+     "every_6h": 0.864
     },
     "zoo/5": {
-     "every_3h": 0.9406,
-     "every_6h": 0.8251
+     "every_3h": 0.9333,
+     "every_6h": 0.8761
     },
     "zoo/6": {
-     "every_3h": 0.9945,
-     "every_6h": 0.8901
+     "every_3h": 0.8754,
+     "every_6h": 0.9091
     },
     "zoo/7": {
-     "every_3h": 0.8742,
-     "every_6h": 0.8151
+     "every_3h": 0.871,
+     "every_6h": 0.8462
     },
     "zoo/8": {
      "every_3h": 0.9383,
-     "every_6h": 0.5165
+     "every_6h": 0.4286
     },
     "zoo/9": {
-     "every_3h": 0.8865,
-     "every_6h": 0.9091
+     "every_3h": 0.7188,
+     "every_6h": 0.7253
     }
    }
   },
   "M3": {
-   "mean": 0.9365,
-   "worst": 0.8283,
+   "mean": 0.9354,
+   "worst": 0.7925,
    "passed": false,
    "scenes": {
     "S01/default": {
@@ -176,34 +176,34 @@
      "block_2": 1.0
     },
     "zoo/0": {
-     "block_2": 0.962
+     "block_2": 0.9914
     },
     "zoo/1": {
-     "block_2": 0.8804
+     "block_2": 0.8972
     },
     "zoo/2": {
-     "block_2": 0.952
+     "block_2": 0.8788
     },
     "zoo/3": {
      "block_2": 1.0
     },
     "zoo/4": {
-     "block_2": 0.8797
+     "block_2": 0.965
     },
     "zoo/5": {
-     "block_2": 0.9277
+     "block_2": 0.9739
     },
     "zoo/6": {
-     "block_2": 0.9205
+     "block_2": 0.7925
     },
     "zoo/7": {
-     "block_2": 0.8475
+     "block_2": 0.8328
     },
     "zoo/8": {
      "block_2": 0.8283
     },
     "zoo/9": {
-     "block_2": 0.9762
+     "block_2": 1.0
     }
    }
   },
@@ -267,8 +267,8 @@
    }
   },
   "M5": {
-   "mean": 0.8039,
-   "worst": 0.5529,
+   "mean": 0.8243,
+   "worst": 0.6474,
    "passed": false,
    "scenes": {
     "S01/default": {
@@ -281,40 +281,40 @@
      "reversed": 0.944
     },
     "zoo/0": {
-     "reversed": 0.8692
+     "reversed": 0.8898
     },
     "zoo/1": {
-     "reversed": 0.7773
+     "reversed": 0.8075
     },
     "zoo/2": {
-     "reversed": 0.6107
+     "reversed": 0.6667
     },
     "zoo/3": {
-     "reversed": 0.8471
+     "reversed": 0.8421
     },
     "zoo/4": {
-     "reversed": 0.5529
+     "reversed": 0.7007
     },
     "zoo/5": {
-     "reversed": 0.7826
+     "reversed": 0.8214
     },
     "zoo/6": {
-     "reversed": 0.8068
+     "reversed": 0.8428
     },
     "zoo/7": {
-     "reversed": 0.692
+     "reversed": 0.6474
     },
     "zoo/8": {
-     "reversed": 0.7337
+     "reversed": 0.74
     },
     "zoo/9": {
-     "reversed": 0.8462
+     "reversed": 0.8247
     }
    }
   },
   "M6": {
-   "mean": 0.9753,
-   "worst": 0.8421,
+   "mean": 0.9705,
+   "worst": 0.8036,
    "passed": false,
    "scenes": {
     "S01/default": {
@@ -330,31 +330,31 @@
      "middle_half": 0.9697
     },
     "zoo/1": {
-     "middle_half": 0.9915
+     "middle_half": 0.9916
     },
     "zoo/2": {
-     "middle_half": 0.9688
+     "middle_half": 0.8036
     },
     "zoo/3": {
      "middle_half": 1.0
     },
     "zoo/4": {
-     "middle_half": 0.9618
+     "middle_half": 0.9692
     },
     "zoo/5": {
-     "middle_half": 0.9799
+     "middle_half": 0.9718
     },
     "zoo/6": {
      "middle_half": 1.0
     },
     "zoo/7": {
-     "middle_half": 0.9878
+     "middle_half": 0.9818
     },
     "zoo/8": {
      "middle_half": 0.9767
     },
     "zoo/9": {
-     "middle_half": 0.8421
+     "middle_half": 0.9524
     }
    }
   },

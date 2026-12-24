@@ -1,6 +1,6 @@
 # legacy · synthetic · 2026-12-24
 
-Commit `d745173f4`.
+Commit `d2e73e142`.
 
 | scene | kind | bar | n_truth | n_tracks | recall | precision | idf1 | fragmentation | id_switches | weld_rate | span_rate | event_f1 | c_g_rel_error | centre_rmse_deg | jump_fraction | tracks_ge_48h |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -106,6 +106,6 @@ Commit `d745173f4`.
 
 | zoo | scenes | n_truth | n_tracks | idf1 | track_pod | track_far | recall | precision | fragmentation | weld_rate | span_rate | jump_fraction |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| zoo_dev | 100 | 314 | 384 | 0.65 | 0.59 | 0.02 | 0.64 | 0.96 | 101 | 0.10 | 0.08 | 0.12 |
+| zoo_dev | 100 | 314 | 383 | 0.64 | 0.56 | 0.01 | 0.63 | 0.96 | 104 | 0.09 | 0.08 | 0.12 |
 
 Gate G1: passed.
