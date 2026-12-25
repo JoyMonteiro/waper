@@ -25,6 +25,11 @@ If the earlier rates hold, about 1 against 8 wrong pairs are expected. Thirty pa
 
 **Also reported:** the label's error rate over all pairs, each pile's rate weighted by the pile's size, with an interval from resampling whole maps; and separately, wrong joins and missed joins.
 
+## Artifacts
+
+`packets.csv`, `pairs.csv`, `picks.csv` (the 60 pairs with their votes; SHA-256 starts `ea4c1ad7d450519d`) and `pairs_MMDD.png` in
+`datasets/figures/2026-12-25-blind-pairs/` (git-ignored). Rules committed in `db4e1b9`, before the days were tracked; afterwards only the margins of the maps changed in the script.
+
 ## Findings
 
-Waiting for Joy's judgements.
+The 16 maps hold 451 pairs: 274 agreed (61%) and 177 disputed, so mark 3 is met. The rest waits for Joy's judgements.

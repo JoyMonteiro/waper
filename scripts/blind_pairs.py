@@ -93,9 +93,9 @@ def draw_day(job) -> None:
                               np.clip(np.append(lat + 0.5, lat[-1] - 0.5), 0, 90)))
     edge = np.tan(np.deg2rad(90 - SOUTH) / 2)
     rows = -(-len(questions) // 3)
-    height = 8.7 + 0.45 * rows
+    height = 8.55 + 0.45 * rows
     fig = plt.figure(figsize=(7.2, height), dpi=150)
-    ax = fig.add_axes((0.03, (0.45 * rows + 0.45) / height, 0.94, 6.77 / height))
+    ax = fig.add_axes((0.0, (0.45 * rows + 0.45) / height, 1.0, 7.2 / height))
     rim = plt.Circle((0, 0), edge, fc="none", ec="#52514e", lw=1.5, zorder=4)
     ax.add_patch(rim)
     ax.pcolormesh(x, y, v.values, cmap=WIND, vmin=-50, vmax=50, rasterized=True).set_clip_path(rim)
@@ -110,7 +110,7 @@ def draw_day(job) -> None:
         ax.plot(*polar(turn, np.full(361, circle)), color="#52514e", lw=0.7, ls=":", alpha=0.8)
         ax.text(*polar(45, circle), f"{circle}°N", fontsize=11, color="#52514e", ha="center", va="center")
     for at, name in ((0, "0°"), (90, "90°E"), (180, "180°"), (270, "90°W")):
-        ax.text(*(1.05 * np.array(polar(at, SOUTH))), name, fontsize=13, ha="center", va="center",
+        ax.text(*(1.045 * np.array(polar(at, SOUTH))), name, fontsize=13, ha="center", va="center",
                 rotation={90: 90, 270: 90}.get(at, 0))
     asked = set(questions.a) | set(questions.b)
     for m in here.itertuples():
@@ -120,7 +120,7 @@ def draw_day(job) -> None:
                 mew=2.2 if on else 1.5, zorder=6 if on else 5)
         ax.text(px, py, str(m.packet), fontsize=17, weight="bold" if on else "normal", ha="center",
                 va="center_baseline", color="black" if on else "#52514e", zorder=7 if on else 5.5)
-    ax.set(xlim=(-1.1 * edge, 1.1 * edge), ylim=(-1.1 * edge, 1.1 * edge), aspect="equal")
+    ax.set(xlim=(-1.08 * edge, 1.08 * edge), ylim=(-1.08 * edge, 1.08 * edge), aspect="equal")
     ax.axis("off")
     fig.text(0.04, 1 - 0.42 / height, f"{now:%d %B %Y, %H} UTC", fontsize=21, weight="bold")
     fig.text(0.04, 1 - 0.75 / height, "v at 300 hPa. Red: southerly, blue: northerly", fontsize=13)
