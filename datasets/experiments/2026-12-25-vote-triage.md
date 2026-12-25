@@ -60,7 +60,8 @@ whether 13 is significantly more than 9, and that was not tested.
 | graph + contours | 20 | 4 (5) | 11% | 6, 0 |
 | all three | 49 | 13 (9) | 2.7% | 4, 0 |
 
-The envelope finds the missed joins (9 of the 11) and the contours the wrong ones (3 of the 4), because the wrong joins pass through long ridges or troughs. The contour vote is strict: it
+The envelope finds the missed joins (9 of the 11) and the contours all 4 wrong ones (3 of them alone):
+every wrong join passes through a ridge or trough longer than 15° of latitude. The contour vote is strict: it
 supports only 6 of Joy's 29 pairs.
 
 ### What it means for years of data (arithmetic from the numbers above, not a test)
