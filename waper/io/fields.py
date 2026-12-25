@@ -94,7 +94,7 @@ def load_v(
         parts = []
         for i in range(0, da.sizes["time"], chunk_hours):
             sub = da.isel(time=slice(i, i + chunk_hours)).load()
-            parts.append(sub.coarsen(  # type: ignore[attr-defined]
+            parts.append(sub.coarsen(  # type: ignore[attr-defined, unused-ignore]
                 latitude=coarsen, longitude=coarsen, boundary="trim"
             ).mean())
         da = xr.concat(parts, dim="time")

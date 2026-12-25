@@ -84,7 +84,7 @@ def _subsample(tracker: Tracker, v: xr.DataArray, base: TrackSet) -> dict[str, f
 
 
 def _coarsen(tracker: Tracker, v: xr.DataArray, base: TrackSet) -> dict[str, float]:
-    coarse = v.coarsen(latitude=2, longitude=2, boundary="trim").mean()  # type: ignore[attr-defined]
+    coarse = v.coarsen(latitude=2, longitude=2, boundary="trim").mean()  # type: ignore[attr-defined, unused-ignore]
     return {"block_2": agreement(base, tracker.run(coarse))}
 
 
