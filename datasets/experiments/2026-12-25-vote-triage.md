@@ -27,3 +27,51 @@ A pair is *agreed* if all three votes are equal, otherwise *disputed*. An error 
 
 **Known beforehand:** the label's 15 errors (11 missed, 4 wrongly joined), and that joining across 30% valleys, with chaining and a 12 h window, joined 54 of October's 65 "other" pairs. So the
 envelope is expected to say "same" too often, which threatens criterion 2. October also chose the 0.030, which flatters the label there.
+
+## Artifacts
+
+`votes.csv` in `datasets/figures/2026-12-25-september/` and `2026-12-24-october/`, scores in `2026-12-25-september/triage.txt` (git-ignored).
+Rules committed in `2b55d83`, before the script was run.
+
+## Findings
+
+### It passes all three marks, mostly by confirming "not the same wavetrain"
+
+| | Pairs | Label wrong |
+|---|---|---|
+| Agreed | 73 (60%) | 2 (2.7%) |
+| Disputed | 49 (40%) | 13 (27%) |
+
+Reviewing the 49 disputed pairs finds 13 of the 15 errors; reviewing the 49 closest pairs finds 9; shuffled packets give 7.1 on average (p = 0.003). The marks did not ask
+whether 13 is significantly more than 9, and that was not tested.
+
+### Limits
+
+- **Almost no joins are confirmed.** The label joins 22 pairs; the votes agree on 4 of them (all right) and dispute 18 (4 wrong). The other 69 agreed pairs are "not the same".
+- **The agreed pile is not proven to be under 5%.** 2 of 73 is compatible with about 0.3–10% (binomial 95%, treating pairs as independent, which they are not).
+- **Both errors left over share one packet:** 12 on 15 September (7-12 and 11-12, 5800 and 6900 km apart). All three votes miss that train. They share the same v.
+- **October** chose the 0.030 threshold, and 12 of the 13 errors caught are there. September has one caught and two missed.
+
+### What each vote adds (post hoc, same pairs)
+
+| Votes | Disputed | Errors caught (closest pairs, same number) | Agreed pairs wrong | Agreed joins, wrong |
+|---|---|---|---|---|
+| graph + envelope | 36 | 10 (8) | 5.8% | 14, 3 |
+| graph + contours | 20 | 4 (5) | 11% | 6, 0 |
+| all three | 49 | 13 (9) | 2.7% | 4, 0 |
+
+The envelope finds the missed joins (9 of the 11) and the contours the wrong ones (3 of the 4), because the wrong joins pass through long ridges or troughs. The contour vote is strict: it
+supports only 6 of Joy's 29 pairs.
+
+### What it means for years of data (arithmetic from the numbers above, not a test)
+
+- These maps have about 20 pairs each. One map a day is about 7400 pairs a year, of which about 3000 would be disputed: too many to review, so the disputed pile has to be sampled too.
+- For estimating the overall error rate, sampling the two piles separately needs about 30% fewer reviews than sampling pairs at random, if the error rates above hold.
+
+## Decisions
+
+None by Joy yet. No default, bar or rule changed.
+
+## Next
+
+Proposed: use the votes to choose what is sampled, not to certify labels. Judge a sample from both piles, on days spread over April–November 2024, blind to the votes.

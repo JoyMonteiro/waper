@@ -62,3 +62,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-24 — does the crest–trough graph link the peaks Joy reads as one wavetrain? (the fixed rule fails; the links by day look right for all but one group)](2026-12-24-graph-links.md)
 - [2026-12-24 — an hourly wavetrain label from graph edges between amplitude peaks (fails on October 2024, 0.71 against 0.8; long ridges are collapsed into one graph point)](2026-12-24-wavetrain-labels.md)
 - [2026-12-25 — one gradient threshold as the wavetrain rule (fails on September 2024, 0.68 against 0.8; without clustering the chain breaks inside ridges)](2026-12-25-wavetrain-rule.md)
+- [2026-12-25 — can graph, envelope and contours sort out which wavetrain labels need a human? (passes: 2.7% wrong where they agree, 27% where they do not; few joins are confirmed)](2026-12-25-vote-triage.md)
