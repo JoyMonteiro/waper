@@ -161,6 +161,26 @@ gradient between a ridge of one and a trough of the other, averaged over the win
 - No knee: the mean number of groups rises steadily with the threshold (±24 h, October: 1.8 at 0.005 to 7.3 at 0.040). Their way of setting the threshold does not carry over as it is.
 - The candidates here are not yet over-complete: peaks that live less than 24 h are left out, and long ridges are one point.
 
+### Splitting long regions hard, then merging by gradient (post hoc, `scripts/split_then_merge.py`)
+
+Joy: *"can we use more agressive clustering with this new grouping idea so split those meridionally elongated regions?"* Yes. Stage 1 groups the extrema of a region over a
+shorter distance; stage 2 merges peaks by the gradient between them, one threshold, no limit on longitude or latitude. Every 6 h. Best threshold per row:
+
+| Extrema of a region are one point if | Regions over 15° of latitude | At the hour: right/wrong | ±24 h mean: right/wrong | 7-11-14-17 |
+|---|---|---|---|---|
+| within 3000 km of the next (default) | 39% | 14/4 at 0.030 | 17/11 at 0.020 | no |
+| within 1000 km | 1% | 20/10 at 0.025 | 15/7 at 0.025 | yes |
+| within 500 km | 0% | 20/10 at 0.020 | 19/7 at 0.025 | yes |
+| never (no clustering) | 0% | 20/10 at 0.020 | 19/12 at 0.020 | yes |
+| group no longer than 2000–4000 km | 0–10% | 12/10 to 22/14 | 17/25 to 22/39 | yes at the hour |
+
+- The train 7-11-14-17 comes back complete and alone in the split versions. 6 more right pairs, 6 more wrong ones at the hour: 1 goes with 7-9 instead of 4-6, and 9-12, 6-13 and 15 are fused.
+- **No clustering does as well as 500–1000 km**, and removes the clustering distance and the dip penalty from the graph. At the hour its wrong pairs stay at 10–12 for
+  thresholds of 0.015 to 0.030; with the default clustering they go from 4 to 27 between 0.030 and 0.025.
+- A cap on the length of a group is worse: it cuts ridges at arbitrary places.
+- With peaks that live less than 24 h in the chain, 1 also joins 4-6, but through 7-9: 22/14.
+- 7 groupings, 6 thresholds and 4 ways of averaging were scored on the same three maps, so the best cells are flattered. Checked: the graph equals WAPER's own at 3000 km on one step.
+
 ## Decisions
 
 - Joy: criteria stay few and explainable; missed links are acceptable, the trade-off against wrong ones decides.
@@ -168,7 +188,9 @@ gradient between a ridge of one and a trough of the other, averaged over the win
 
 ## Next
 
-Proposed, not adopted: two stages after Valsangkar et al. (1) Keep every candidate: all peak tracks however short, every extremum its own graph point. (2) Merge the candidates
-in a moving window by the mean gradient between them, one threshold. Short-lived links and long ridges are then settled in stage 2 and need no rules of their own (conjecture, untested).
+Proposed, not adopted: *every ridge and trough maximum of 20 m/s or more is a point; two packets are in the same wavetrain when the wind changes by at least 0.02 m/s per km between
+a ridge of one and a trough of the other.* No clustering, no distance limits. At the hour or averaged over ±24 h: open. It would be a graph for the wavetrain label only; the
+identification defaults stay. To be frozen and tested on a week that Joy reads first.
+
 It differs from Design B (union graph, not to be built): there a packet is a connected component through all time, which was expected to grow into one giant component; here
-groups are formed inside a window and merges and splits stay visible between windows. Joy decides; it needs a week that Joy reads first.
+groups are formed at an hour or inside a window, and merges and splits stay visible.
