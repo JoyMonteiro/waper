@@ -64,3 +64,5 @@ out" item here so nobody has to read the full daily history to avoid a known dea
 - [2026-12-24](2026-12-24.md) — Joy on six April 2011 packets: 10, 12, 17 reasonable (the zonal field loses or shortens them),
   18, 19, 20 least like RWPs (the total band tracks them);
   November 2024: the total band splits what Joy reads as one wavetrain into several tracks
+- [2026-12-25](2026-12-25.md) — Joy groups the peaks of October 2024 into wavetrains; the graph label misses part of them because a long
+  meridional ridge is one graph point (a known problem)

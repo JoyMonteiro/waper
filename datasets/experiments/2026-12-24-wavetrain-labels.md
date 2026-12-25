@@ -50,4 +50,125 @@ November: `scripts/wavetrain_edges.py` and `scripts/wavetrain_labels.py` on `dat
 
 ## Findings
 
-18 peaks of 24 h or more, of 24 tracks; 7, 7 and 10 of them at the three times. Joy's reading is awaited.
+18 peaks of 24 h or more, of 24 tracks; 7, 7 and 10 of them at the three times.
+
+**Joy's reading, 25 December 2026, written here before any October edge or label was computed.** Given on maps redrawn without track lines
+(`scripts/fig_wavetrain_dots.py`; same peaks, times and field), because the dots were hard to see in the first ones:
+
+| 12Z | Joy |
+|---|---|
+| 13 October | 3, 6, 4-5-1-7-2 |
+| 15 October | 7-9, 4-6-1, 10 (8 not mentioned: stands alone by the rule above) |
+| 17 October | 11-7-14-17, 12-9, 15, 13-6, 16 |
+
+22 same-train pairs and 65 others, so the test can decide.
+
+### The frozen rule fails (scores, 25 December 2026, `scripts/score_wavetrains.py`)
+
+| Rule | Same-train pairs joined | Other pairs kept apart | Score (needed 0.8) |
+|---|---|---|---|
+| frozen | 10 of 22 | 63 of 65 | 0.71 |
+| without the two limits | 15 of 22 | 43 of 65 | 0.67 |
+| valley shallower than 30% | 22 of 22 | 11 of 65 | 0.58 |
+
+| 12Z | Joy | frozen rule |
+|---|---|---|
+| 13 October | 1-2-4-5-7, 3, 6 | 1-4-5-7, 2, 3, 6 |
+| 15 October | 1-4-6, 7-9, 8, 10 | 4-6, 1, 7-9, 8, 10 |
+| 17 October | 7-11-14-17, 9-12, 6-13, 15, 16 | 9-12-17, 6-13, 7, 11, 14, 15, 16 |
+
+It beats both comparisons but misses the bar, so it is not supported. Half of the 12 missed pairs are the one train 7-11-14-17.
+
+### Why 7-11-14-17 is missed: a long ridge is one point (post hoc, `scripts/probe_region_split.py`)
+
+- **Joy:** *"we had this issue previously as well -- two extrema in a large meridionally oriented connected region which never get separated into
+  distinct regions. this makes both part of the same region, and thus the largest gets assigned"*. That is what happens here.
+- On 17 October, 12Z, 31 maxima in the ridge from Iberia to the Arctic form one cluster, drawn at its strongest point (352°E 68°N, 58 m/s). The trough next to
+  peak 7 is at 350°E 46°N (−48 m/s). The edge between them has almost no longitude difference, so the pruning drops it as vertical
+  (`min_longitude_separation` 6°, `max_aspect_ratio` 1.5) and peak 7 has no node. `lat_gate` plays no part: with 90° the links are the same.
+- Mechanism: DBSCAN runs with one sample per cluster and a radius of 3000 km, so it chains every extremum to the next one along the region.
+- It is not rare: a cluster spans more than 15° of latitude (extrema of 20 m/s or more) in all 27 steps looked at; the median of the widest is 43°.
+
+Same rule, other clustering radius; two values, not tuned, seen after the score:
+
+| Radius | 7–11 | 7–14 | 14–17 | Same joined | Others kept apart | Score |
+|---|---|---|---|---|---|---|
+| 3000 km (default) | 4/9 steps | 0/9 | 0/5 | 10 of 22 | 63 of 65 | 0.71 |
+| 1000 km | 8/9 | 7/9 | 2/5 | 20 of 22 | 37 of 65 | 0.74 |
+| 1 km (every extremum a node) | 9/9 | 6/9 | 3/5 | 15 of 22 | 54 of 65 | 0.76 |
+
+Splitting the ridge brings the links back, but does not reach 0.8: 12–17 then ties the train to 9-12, and at 1000 km to 6-13 and 15 as well.
+
+### Unexplained or separate
+
+- 6 to 1 on 15 October runs through a peak that lives less than 24 h and so has no number (one step inspected). The rule only sees direct edges between numbered peaks.
+- 2 on 13 October: its link to 4 holds in 2 of 8 steps (4 of 8 at 1000 km).
+- 12–17 is linked in 5 of 5 steps, though Joy keeps them apart.
+- November's 10–11 has another cause: v in the basin of 11 hardly passes 20 m/s (extremes −23 to 20 m/s, every 6 h), so splitting regions cannot help there.
+
+### Which parts of the rule earn their place (post hoc, `scripts/simpler_wavetrain_rules.py`)
+
+Asked by Joy after the result: *"we want to keep the criteria simple enough to make sense, and not a complicated set of rules no one will trust
+(community needs to know what is coming out of the code). I'm fine with losing some links in the graph, but the tradeoff is what matters"*.
+Pairs joined at the three October times; Joy joins 22 and keeps 65 apart.
+
+| Rule | Right | Wrong |
+|---|---|---|
+| all three parts (frozen) | 10 | 2 |
+| **no time window: an edge at that hour, within 45° of longitude and 15° of latitude** | 14 | 2 |
+| no window, longitude limit only | 14 | 7 |
+| no window, latitude limit only | 15 | 22 |
+| an edge at that hour, nothing else | 15 | 27 |
+| all parts, ridges split at 1000 km | 20 | 28 |
+| all parts, every extremum a node | 15 | 11 |
+
+- Both limits earn their place while the gradient threshold stays at 0.02 (see the next section); the time window and splitting the ridges do not. The gain of 4 pairs without the window is a single link (2 to 4 on 13 October), so
+  read it as "no worse", not "better".
+- The window buys steadiness only. Without it 66% of joined pairs are still joined 3 h later, in both weeks; with it 89% (October) and 93% (November).
+
+### One gradient threshold in place of both distance limits (post hoc, `scripts/gradient_wavetrain_rule.py`)
+
+Joy: *"we had a gradient rule that we used instead of longitude -- that did not work well enough?"* It was on throughout, at 0.02 m/s per km (the March 2026 operating
+point); the two distance limits were added on top without first trying a higher threshold. Links at the hour itself, no window:
+
+| Gradient of the edge, m/s per km | Right, of 22 | Wrong, of 65 |
+|---|---|---|
+| 0.020 and 0.025 | 15 | 27 |
+| 0.030 | 14 | 4 |
+| 0.035 | 10 | 0 |
+| 0.020 with both distance limits | 14 | 2 |
+
+So one threshold does nearly what the two limits do. The edge weight already divides by distance and multiplies by the zonal fraction, so it penalises long and steep
+edges by construction. It is sharp: 0.025 to 0.030 takes the wrong pairs from 27 to 4.
+
+### Merging candidate tracks later (post hoc, `scripts/merge_candidate_tracks.py`)
+
+Joy points to Valsangkar et al. (2019, IEEE TVCG 25(3), 1460–1473, doi not checked): make many candidate tracks, merge them later. Theirs, sections 2.3–2.4: raw tracks from optical
+flow between cyclonic regions; single-link clusters of the tracks in a moving window (54 h), by the distance between tracks; clusters of consecutive windows are
+joined if a raw track runs through both; one representative track is reported. The threshold is set at the knee of the number of tracks.
+
+Ours, not theirs: the similarity. Tracks of one cyclone lie close together; peaks of one wavetrain are thousands of km apart. So here two peak tracks are similar if the
+gradient between a ridge of one and a trough of the other, averaged over the window (0 when there is no edge), is high.
+
+| Window | Threshold | Right | Wrong | Still joined 3 h later (Oct, Nov) |
+|---|---|---|---|---|
+| one step | 0.030 | 14 | 4 | 70%, 66% |
+| ±12 h | 0.030 | 9 | 4 | 84%, 85% |
+| ±24 h | 0.020 | 14 | 7 | 94%, 89% |
+| ±24 h | 0.025 | 14 | 7 | 91%, 88% |
+
+- ±24 h is steady, and unchanged between 0.020 and 0.025, for 3 more wrong pairs. Three maps cannot separate 4 from 7 wrong pairs.
+- No knee: the mean number of groups rises steadily with the threshold (±24 h, October: 1.8 at 0.005 to 7.3 at 0.040). Their way of setting the threshold does not carry over as it is.
+- The candidates here are not yet over-complete: peaks that live less than 24 h are left out, and long ridges are one point.
+
+## Decisions
+
+- Joy: criteria stay few and explainable; missed links are acceptable, the trade-off against wrong ones decides.
+- No default changed. The October week has now been used and cannot test a next rule.
+
+## Next
+
+Proposed, not adopted: two stages after Valsangkar et al. (1) Keep every candidate: all peak tracks however short, every extremum its own graph point. (2) Merge the candidates
+in a moving window by the mean gradient between them, one threshold. Short-lived links and long ridges are then settled in stage 2 and need no rules of their own (conjecture, untested).
+It differs from Design B (union graph, not to be built): there a packet is a connected component through all time, which was expected to grow into one giant component; here
+groups are formed inside a window and merges and splits stay visible between windows. Joy decides; it needs a week that Joy reads first.

@@ -60,4 +60,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-24 — weighting v by cos(latitude) (removes the polar packets in April 2011; more false tracks on the zoo)](2026-12-24-cosine-weight.md)
 - [2026-12-24 — do Joy's wave packets rank above the rest? A blind test on 12–18 November 2024 (undecided; the tracker splits what Joy reads as one wavetrain)](2026-12-24-november-judgement.md)
 - [2026-12-24 — does the crest–trough graph link the peaks Joy reads as one wavetrain? (the fixed rule fails; the links by day look right for all but one group)](2026-12-24-graph-links.md)
-- [2026-12-24 — an hourly wavetrain label from graph edges between amplitude peaks (rule frozen; awaiting Joy's reading of October 2024)](2026-12-24-wavetrain-labels.md)
+- [2026-12-24 — an hourly wavetrain label from graph edges between amplitude peaks (fails on October 2024, 0.71 against 0.8; long ridges are collapsed into one graph point)](2026-12-24-wavetrain-labels.md)
