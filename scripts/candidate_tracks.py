@@ -1,7 +1,7 @@
 """Envelopes linked by overlap: one link each, or many candidate tracks grouped at the end (after Valsangkar et al. 2019). A trial.
 
     PYTHONPATH=.:scripts python scripts/candidate_tracks.py check
-    PYTHONPATH=.:scripts python scripts/candidate_tracks.py knee|zoo|scenes|robust|real OUTDIR [--jobs N] [--km D]
+    PYTHONPATH=.:scripts python scripts/candidate_tracks.py knee|zoo|scenes|robust|real OUTDIR [--jobs N] [--km D] [--km-raw D] [--raw]
 
 The rule, the way D is chosen and the marks are in ``datasets/experiments/2026-12-26-candidate-tracks.md``, written before the first
 run. Field, smoothing, floor and maxima are those of ``Waper.track_packets`` with the zonal envelope; only the linking differs.
@@ -222,8 +222,14 @@ class Arm:
         return packet_trackset(self.tracks(v))
 
 
-def arms(km: float) -> dict[str, Arm]:
-    return {a: Arm(a, km) for a in ARMS}
+def raw(arm: Arm) -> Arm:
+    """The same on the envelope as it is: no T21, no 24 h mean, and nearly every maximum kept."""
+    c = dataclasses.replace(arm.base.waper_config, spatial_smoothing="none", smoothing_hours=0.0, marker_persistence_keep=0.5)
+    return dataclasses.replace(arm, base=dataclasses.replace(arm.base, waper_config=c))
+
+
+def arms(km: float, km_raw: float) -> dict[str, Arm]:
+    return {a: Arm(a, km) for a in ARMS} | {"many, raw": raw(Arm("many", km_raw))}
 
 
 def check() -> None:
@@ -273,7 +279,7 @@ def load(month: str):
     return v.isel(time=slice(None, None, 6)).load()
 
 
-def catch(v):
+def catch(v, unsmoothed: bool = False):
     """Markers of ``v``, taken from the package's own tracker."""
     held = {}
 
@@ -282,22 +288,23 @@ def catch(v):
         return _position(*args)
     tracker.link = keep
     try:
-        Arm("position").tracks(v)
+        (raw(Arm("position")) if unsmoothed else Arm("position")).tracks(v)
     finally:
         tracker.link = link
     return held["args"]
 
 
-def count(month: str) -> tuple[list[int], int, int]:
-    args = catch(load(month))
+def count(task) -> tuple[list[int], int, int]:
+    month, unsmoothed = task
+    args = catch(load(month), unsmoothed)
     return [many(*args, km=float(d), window=WINDOW).steps.track_id.nunique() for d in KMS], single(*args).steps.track_id.nunique(), \
         _position(*args).steps.track_id.nunique()
 
 
-def knee(out: Path, jobs: int) -> None:
+def knee(out: Path, jobs: int, unsmoothed: bool) -> None:
     """Number of ERA5 tracks against D. The knee is the point farthest below the line from the first to the last point."""
     with ProcessPoolExecutor(jobs) as pool:
-        done = list(pool.map(count, MONTHS))
+        done = list(pool.map(count, [(m, unsmoothed) for m in MONTHS]))
     n = np.sum([d[0] for d in done], axis=0)
     x, y = KMS / KMS[-1], (n - n[-1]) / (n[0] - n[-1])
     below = 1 - x - y
@@ -319,10 +326,12 @@ def one_scene(task):
         return task, {"error": str(error)}
 
 
-def zoo(out: Path, jobs: int, km: float) -> None:
+def zoo(out: Path, jobs: int, km: float, km_raw: float) -> None:
     from waper.evaluation.metrics import pool
 
-    tries = arms(km) | {f"many, {d:.0f} km": Arm("many", d) for d in (km - 500, km + 500)} | {"many, 48 h": Arm("many", km, 48.0)}
+    tries = arms(km, km_raw) | {f"many, {d:.0f} km": Arm("many", d) for d in (km - 500, km + 500)} | {
+        "many, 48 h": Arm("many", km, 48.0), "position, raw": raw(Arm("position")), "single, raw": raw(Arm("single"))} | {
+        f"many, raw, {d:.0f} km": raw(Arm("many", d)) for d in (km_raw - 500, km_raw + 500)}
     with ProcessPoolExecutor(jobs) as workers:
         done = dict(workers.map(one_scene, [(f"zoo/{s}", a) for a in tries.values() for s in range(100)], chunksize=5))
     got = {n: [done[f"zoo/{s}", a] for s in range(100)] for n, a in tries.items()}
@@ -332,20 +341,20 @@ def zoo(out: Path, jobs: int, km: float) -> None:
     print(pd.DataFrame({n: {new: pool(g)[k] for k, new in names.items()} for n, g in got.items()}).T.round(3).to_string())
     rng = np.random.default_rng(0)
     draws = rng.integers(0, 100, (1000, 100))
-    boot = {n: np.array([[pool([got[n][i] for i in d])[k] for k in ("idf1", "track_pod", "track_far")] for d in draws]) for n in ARMS}
-    for a, b in (("many", "position"), ("many", "single"), ("single", "position")):
+    boot = {n: np.array([[pool([got[n][i] for i in d])[k] for k in ("idf1", "track_pod", "track_far")] for d in draws]) for n in arms(km, km_raw)}
+    for a, b in (("many", "position"), ("many", "single"), ("single", "position"), ("many, raw", "position"), ("many, raw", "single")):
         d = np.percentile(boot[a] - boot[b], [2.5, 97.5], axis=0).round(3)
         print(f"{a} minus {b}, 95%: IDF1 {d[0, 0]} to {d[1, 0]}, POD {d[0, 1]} to {d[1, 1]}, FAR {d[0, 2]} to {d[1, 2]}")
 
 
-def scenes(out: Path, jobs: int, km: float) -> None:
+def scenes(out: Path, jobs: int, km: float, km_raw: float) -> None:
     from benchmarks.bars import check as judge
     from waper.synthetic.scenarios import CATALOGUE
 
     labels = [f"{s}/{v}" for s, spec in CATALOGUE.items() for v in spec.variants if not v.startswith("0.25deg") and not v.endswith(("_1h", "_3h"))]
     with ProcessPoolExecutor(jobs) as workers:
-        done = dict(workers.map(one_scene, [(x, a) for a in arms(km).values() for x in labels], chunksize=3))
-    for n, a in arms(km).items():
+        done = dict(workers.map(one_scene, [(x, a) for a in arms(km, km_raw).values() for x in labels], chunksize=3))
+    for n, a in arms(km, km_raw).items():
         missed, judged = [], 0
         for x in labels:
             s, v = x.split("/")
@@ -365,13 +374,13 @@ def shaken(task):
     return task, float(np.mean(list(run_property(prop, arm, _scene(label).v).values())))
 
 
-def robust(out: Path, jobs: int, km: float) -> None:
+def robust(out: Path, jobs: int, km: float, km_raw: float) -> None:
     from benchmarks.run import METAMORPHIC_SCENES
 
     with ProcessPoolExecutor(jobs) as workers:
-        done = dict(workers.map(shaken, [(s, p, a) for a in arms(km).values() for p in ("M1", "M5", "M6") for s in METAMORPHIC_SCENES]))
+        done = dict(workers.map(shaken, [(s, p, a) for a in arms(km, km_raw).values() for p in ("M1", "M5", "M6") for s in METAMORPHIC_SCENES]))
     print(pd.DataFrame({n: {p: np.mean([done[s, p, a] for s in METAMORPHIC_SCENES]) for p in ("M1", "M5", "M6")}
-                        | {"worst": min(v for t, v in done.items() if t[2] == a)} for n, a in arms(km).items()}).T.round(3).to_string())
+                        | {"worst": min(v for t, v in done.items() if t[2] == a)} for n, a in arms(km, km_raw).items()}).T.round(3).to_string())
 
 
 def one_month(task):
@@ -392,14 +401,14 @@ def one_month(task):
                   "reversed": agreement(base, turned), "noisy": agreement(base, noisy)}
 
 
-def real(out: Path, jobs: int, km: float) -> None:
+def real(out: Path, jobs: int, km: float, km_raw: float) -> None:
     from energy_speed import middle
 
     with ProcessPoolExecutor(jobs) as workers:
-        done = dict(workers.map(one_month, [(m, a) for a in arms(km).values() for m in MONTHS]))
-    pd.to_pickle({(m, a.arm): r for (m, a), r in done.items()}, out / "real.pkl")
+        done = dict(workers.map(one_month, [(m, a) for a in arms(km, km_raw).values() for m in MONTHS]))
+    pd.to_pickle({(m, n): done[m, a] for n, a in arms(km, km_raw).items() for m in MONTHS}, out / "real.pkl")
     rows = {}
-    for n, a in arms(km).items():
+    for n, a in arms(km, km_raw).items():
         mine, life, strong, days = [done[m, a] for m in MONTHS], [], 0, 0.0
         for r in mine:
             s = r["steps"][~r["steps"].coasted].sort_values(["track_id", "time"])
@@ -426,14 +435,16 @@ def main() -> None:
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--km", type=float)
+    parser.add_argument("--km-raw", type=float)
+    parser.add_argument("--raw", action="store_true", help="knee: the envelope without smoothing")
     args = parser.parse_args()
     pd.set_option("display.width", 250, "display.max_columns", 30)
     if args.what == "check":
         check()
     elif args.what == "knee":
-        knee(args.out, args.jobs)
+        knee(args.out, args.jobs, args.raw)
     else:
-        {"zoo": zoo, "scenes": scenes, "robust": robust, "real": real}[args.what](args.out, args.jobs, args.km)
+        {"zoo": zoo, "scenes": scenes, "robust": robust, "real": real}[args.what](args.out, args.jobs, args.km, args.km_raw)
 
 
 if __name__ == "__main__":

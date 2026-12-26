@@ -43,3 +43,13 @@ The bars of the reset plan are not changed. Reported without a mark: D 500 km lo
 A gain should show as fewer surplus tracks. The risk is that `many` groups two packets close together (S13).
 
 **Limits known now.** Mark 4 is partly built in: overlap can hardly end a strong envelope without calling it a merger. Marks 1-3 do not have this problem.
+
+## Amendment, before any score was seen
+
+- **There is no knee.** The number of ERA5 tracks is flat from D = 0 (470) to 1250 km (470) and then falls slowly (426 at 2000 km, 264 at 4000 km). By its letter the rule gives D = 0. On the flat part D makes no difference, so
+  **D = 1000 km** is used for `many`; 500 and 1500 km are reported. `position` gives 289 tracks and `single` 337.
+- **Why (counted in October 2024):** 90% of the smoothed envelopes have exactly one link to the next step. The median window has 8 candidates for about 6 envelopes. The paper's curve starts with a steep fall because each cyclone
+  has many near-identical candidates. T21 and the 24 h mean leave one maximum per envelope, so there is hardly anything to group.
+- **A fourth way of linking, `many, raw`:** the same rule on the zonal envelope without T21 and the 24 h mean, keeping every maximum with a persistence of 0.5 m/s or more. This is where many candidates per envelope exist, and it filters
+  last instead of first. Its D comes from its own curve by the same rule (on a flat part, 1000 km). It is held to the same four marks against `position`. `position` and `single` on the raw envelope are reported without a mark, to
+  separate the effect of the field from that of the candidates.
