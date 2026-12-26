@@ -312,6 +312,12 @@ def knee(out: Path, jobs: int, unsmoothed: bool) -> None:
     print(f"single {sum(d[1] for d in done)}, position {sum(d[2] for d in done)} tracks; knee at {KMS[np.argmax(below)]} km")
 
 
+def each(work, tasks: list, jobs: int, chunk: int = 1) -> dict:
+    """Result of every task, by task."""
+    with ProcessPoolExecutor(jobs) as workers:
+        return dict(zip(tasks, workers.map(work, tasks, chunksize=chunk), strict=True))
+
+
 def one_scene(task):
     from waper.evaluation.metrics import score
     from waper.synthetic.scenarios import build, random_scene
@@ -321,9 +327,9 @@ def one_scene(task):
     scene = random_scene(int(variant)) if name == "zoo" else build(name, variant)
     try:
         run = arm.mirrored() if float(scene.v.latitude.max()) < 0 else arm
-        return task, score(scene.truth, run.run(scene.v))
+        return score(scene.truth, run.run(scene.v))
     except ValueError as error:
-        return task, {"error": str(error)}
+        return {"error": str(error)}
 
 
 def zoo(out: Path, jobs: int, km: float, km_raw: float) -> None:
@@ -332,8 +338,7 @@ def zoo(out: Path, jobs: int, km: float, km_raw: float) -> None:
     tries = arms(km, km_raw) | {f"many, {d:.0f} km": Arm("many", d) for d in (km - 500, km + 500)} | {
         "many, 48 h": Arm("many", km, 48.0), "position, raw": raw(Arm("position")), "single, raw": raw(Arm("single"))} | {
         f"many, raw, {d:.0f} km": raw(Arm("many", d)) for d in (km_raw - 500, km_raw + 500)}
-    with ProcessPoolExecutor(jobs) as workers:
-        done = dict(workers.map(one_scene, [(f"zoo/{s}", a) for a in tries.values() for s in range(100)], chunksize=5))
+    done = each(one_scene, [(f"zoo/{s}", a) for a in tries.values() for s in range(100)], jobs, 5)
     got = {n: [done[f"zoo/{s}", a] for s in range(100)] for n, a in tries.items()}
     pd.to_pickle(got, out / "zoo.pkl")
     names = {"idf1": "IDF1", "track_pod": "POD", "track_far": "FAR", "fragmentation": "surplus", "n_missed": "missed",
@@ -352,8 +357,7 @@ def scenes(out: Path, jobs: int, km: float, km_raw: float) -> None:
     from waper.synthetic.scenarios import CATALOGUE
 
     labels = [f"{s}/{v}" for s, spec in CATALOGUE.items() for v in spec.variants if not v.startswith("0.25deg") and not v.endswith(("_1h", "_3h"))]
-    with ProcessPoolExecutor(jobs) as workers:
-        done = dict(workers.map(one_scene, [(x, a) for a in arms(km, km_raw).values() for x in labels], chunksize=3))
+    done = each(one_scene, [(x, a) for a in arms(km, km_raw).values() for x in labels], jobs, 3)
     for n, a in arms(km, km_raw).items():
         missed, judged = [], 0
         for x in labels:
@@ -371,14 +375,13 @@ def shaken(task):
     from waper.evaluation.metamorphic import run_property
 
     label, prop, arm = task
-    return task, float(np.mean(list(run_property(prop, arm, _scene(label).v).values())))
+    return float(np.mean(list(run_property(prop, arm, _scene(label).v).values())))
 
 
 def robust(out: Path, jobs: int, km: float, km_raw: float) -> None:
     from benchmarks.run import METAMORPHIC_SCENES
 
-    with ProcessPoolExecutor(jobs) as workers:
-        done = dict(workers.map(shaken, [(s, p, a) for a in arms(km, km_raw).values() for p in ("M1", "M5", "M6") for s in METAMORPHIC_SCENES]))
+    done = each(shaken, [(s, p, a) for a in arms(km, km_raw).values() for p in ("M1", "M5", "M6") for s in METAMORPHIC_SCENES], jobs)
     print(pd.DataFrame({n: {p: np.mean([done[s, p, a] for s in METAMORPHIC_SCENES]) for p in ("M1", "M5", "M6")}
                         | {"worst": min(v for t, v in done.items() if t[2] == a)} for n, a in arms(km, km_raw).items()}).T.round(3).to_string())
 
@@ -397,15 +400,14 @@ def one_month(task):
     turned = arm.run(back)
     turned = turned.with_steps(turned.steps.assign(time=v.time.values[0] + (v.time.values[-1] - turned.steps.time.values)))
     noisy = arm.run(v + np.random.default_rng(0).normal(scale=1.0, size=v.shape).astype(v.dtype))
-    return task, {"steps": t.steps, "events": t.events, "moves": moves(t.steps, 48), "jumps": jump_counts(base),
+    return {"steps": t.steps, "events": t.events, "moves": moves(t.steps, 48), "jumps": jump_counts(base),
                   "reversed": agreement(base, turned), "noisy": agreement(base, noisy)}
 
 
 def real(out: Path, jobs: int, km: float, km_raw: float) -> None:
     from energy_speed import middle
 
-    with ProcessPoolExecutor(jobs) as workers:
-        done = dict(workers.map(one_month, [(m, a) for a in arms(km, km_raw).values() for m in MONTHS]))
+    done = each(one_month, [(m, a) for a in arms(km, km_raw).values() for m in MONTHS], jobs)
     pd.to_pickle({(m, n): done[m, a] for n, a in arms(km, km_raw).items() for m in MONTHS}, out / "real.pkl")
     rows = {}
     for n, a in arms(km, km_raw).items():
