@@ -62,6 +62,17 @@ Part of this gain is by construction: holding a link makes it last.
 
 None by Joy yet. No default, bar or rule changed.
 
+## Addendum: two levels for ridges and troughs (`scripts/node_memory.py`, rule committed in the script before the run)
+
+A ridge or trough starts at 20 m/s and is kept while it stays above a weaker level (15 main setting; also 12 and 10) for up to 2, 6 or 12 h.
+
+- **No judged pair changes at a link threshold of 0.030**: 22 of 42 right and 8 of 140 wrong at every level, reach and direction, the same as one threshold of 20 m/s. Simply lowering the
+  level to 10 m/s changes nothing either.
+- Checked that this is not a bug: 6579 of the 16238 stored points are weaker than 20 m/s, but only 522 of those lie in a judged packet. At the map hour they add 2 links of 0.030 to the 43 there.
+- **None of the 13 short breaks with no link is bridged.** The points are not weak there.
+- Correction to `2026-12-25-blind-pairs.md`: packet 3 on 25 August is said to have no ridge or trough of 20 m/s. A ridge of 28 m/s is given to it 3 h before and 2 h after the map, and in between
+  the grouped point lies elsewhere. So this is a matter of how extrema are grouped and assigned to packets, not of a weak ridge.
+
 ## Next
 
-Proposed: repeat the memory test with ridges and troughs also identified on two levels (start at 20 m/s, keep down to a weaker level), since 13 of the 37 short breaks and 2 of the 9 missed joins have no link to lower a threshold on.
+Parked on 26 December 2026: Joy asked whether tracking wave energy is the real aim. See `2026-12-26-energy-speed.md`.

@@ -26,6 +26,45 @@ Everything is for 35–60°N, with the time mean of each month (each scene for t
 
 A track that ends within 48 h does not count here, although it may have ended because the energy moved on.
 
+## Artifacts
+
+`datasets/figures/2026-12-26-energy-speed/` (git-ignored): `score.txt`, `waves.txt`, `months.txt`, `figure.txt`, `around.png`, one pickle per scene batch and month.
+`scripts/energy_speed_waves.py` was written after the first results (post hoc).
+
 ## Findings
 
-Not run yet.
+**In ERA5 the total-band tracks move at a speed between that of the ridges and troughs and that of the energy. The energy itself is much slower than assumed: 12 m/s, not 15–35.**
+
+35–60°N, April–November 2024. Ranges in brackets: whole months resampled.
+
+| | Speed (m/s) | Place (0 ridges and troughs, 1 energy) |
+|---|---|---|
+| Ridges and troughs | 7.1 (6.3 to 7.7) | 0 |
+| Tracks, monogenic (default) | 7.9 (7.4 to 8.8) | 0.17 (0.01 to 0.43) |
+| Tracks, total band | 9.3 (8.5 to 10.3) | 0.44 (0.30 to 0.70) |
+| Tracks, zonal | 10.9 (8.6 to 12.7) | 0.77 (0.38 to 1.23) |
+| Energy | 12.0 (10.5 to 13.0) | 1 |
+
+- **By the rule fixed beforehand:** monogenic follows ridges and troughs, total band is in between, zonal follows the energy. Only 5 m/s separate the two ends, so the places are uncertain; the ranges of monogenic and
+  zonal overlap each other's limits.
+- **The energy speed holds up in a second, independent way (post hoc).** The phase gained in 12 h by each zonal wavenumber gives its frequency; the change of frequency from one wavenumber to the next is the
+  group speed: 11.5 m/s (10.4 to 12.3) over wavenumbers 4–15. Longer waves carry energy faster (about 14 m/s near wavenumbers 4–6, 8–10 m/s near 8).
+- **The second estimate planned beforehand is unreliable.** Squared amplitude gives 11.0 m/s at 48 h, but 6.5 to 26 m/s in single months.
+- **Zoo:** the energy speed is recovered (25.5 against 25.2 m/s). **The ridge–trough speed misses its limit:** 5.4 against 8.0 m/s with noise (limit 2 m/s; 8.3 without noise). So the zoo's places on the scale do not count.
+  The fits to the known speeds do not use that estimate: a = 0.85 (0.74 to 0.95) for the total band, 0.90 (0.78 to 1.02) monogenic, 0.94 (0.84 to 1.05) zonal, and b within 0.06 of zero. On synthetic packets all three
+  follow the energy.
+- **Why ERA5 differs from the zoo is not established.** In the zoo energy moves 17 m/s faster than ridges and troughs, in ERA5 5 m/s.
+- **A hint of handover (not tested).** Averaged over 4600 tracked peaks, the energy fades to 15% of its value after 48 h and 2% after 72 h along the track, while a second maximum of 10% appears 5200 km to the east at
+  72 h, which is 20 m/s from the peak. It is positive in all eight months, but a largest value picked from a window always tends to be positive, so this needs a proper null.
+
+**Limits.** All waves in the belt count, also slow ones that are not packets. December–March is not covered. Track speeds are for tracks that live 48 h. For October, hourly tracks move at 8.1 m/s
+against 8.9 with 3-hourly data, so the real tracker may sit slightly nearer to the ridges and troughs than the table says.
+
+## Decisions
+
+None. No default, bar or scene has changed. For Joy: the zoo's energy speeds (15–35 m/s) are about twice those of April–November 2024.
+
+## Next
+
+Follow the energy itself: motion vectors from the squared amplitude, and one rule for continuing a packet ("B continues A if most of B's energy came from A"), tested on whether it carries a track across a
+handover. Then overlay the ridges and troughs.

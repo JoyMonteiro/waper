@@ -56,7 +56,7 @@ With the three "no-ish" pairs left out or counted as yes, marks 1 and 2 fail in 
   16% missed, 6% wrongly joined.
 - Joy joins about 21% of pairs here and joined 24% before, so the new polar map did not visibly change how readily Joy joins.
 - **Why (post hoc, `gaps.txt`):** for 7 of the 9 missed pairs a chain exists at 0.018–0.029 m/s per km, below the 0.030 threshold. The other two both involve packet 3 on 25 August, which has no
-  ridge or trough of 20 m/s or more. Lowering the threshold to 0.020 finds 10 of 13 and wrongly joins 14 of 47.
+  ridge or trough of 20 m/s or more assigned to it (a grouping effect, not a weak ridge: see the addendum of `2026-12-26-link-memory-and-motion.md`). Lowering the threshold to 0.020 finds 10 of 13 and wrongly joins 14 of 47.
 - Distance alone ranks these pairs as well as the gradient does (a yes pair ranks above a no pair 77% and 78% of the time).
 - Letting the chain pass through peaks that live less than 24 h changes one pair; dropping the clustering of extrema does not help (5 of 13, 4 of 47).
 

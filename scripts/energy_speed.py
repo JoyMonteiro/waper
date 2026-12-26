@@ -198,7 +198,7 @@ def score(out: Path) -> None:
         s = speeds([r["noisy"] for r in zoo])
         for name in NAMES:
             m = pd.concat([r["moves"][name] for r in zoo])
-            p = pd.concat([r["packets"][name] for r in zoo])
+            p = pd.concat([r["packets"][name] for r in zoo]).astype(float)
 
             def fit(x):
                 return np.linalg.lstsq(np.c_[x.c_g, x.c_p, np.ones(len(x))], x.track, rcond=None)[0]
