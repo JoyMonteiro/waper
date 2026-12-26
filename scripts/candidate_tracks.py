@@ -433,31 +433,33 @@ def one_month(task):
                   "reversed": agreement(base, turned), "noisy": agreement(base, noisy)}
 
 
-def real(out: Path, jobs: int, km: float, km_raw: float) -> None:
+def describe(mine: list[dict]) -> dict[str, float]:
+    """What the months of one linker look like together."""
     from energy_speed import middle
 
+    life, strong, days, n = [], 0, 0.0, len(mine)
+    for r in mine:
+        s = r["steps"][~r["steps"].coasted].sort_values(["track_id", "time"])
+        east = ((s.groupby("track_id").lon.diff() + 180) % 360 - 180).groupby(s.track_id).sum()
+        g = s.groupby("track_id")
+        d = (g.time.max() - g.time.min()) / pd.Timedelta("1D")
+        life.append(pd.DataFrame({"days": d, "east": east}))
+        days += d.sum()
+        ends = r["events"][r["events"].kind == "lysis"].track_id
+        strong += int((g.amplitude.last().reindex(ends) >= 20).sum())
+    life = pd.concat(life)
+    kept = life[(life.days >= 2) & (life.east >= 40)]
+    speed = middle(pd.concat([r["moves"] for r in mine]))[1]
+    return {"tracks/month": len(life) / n, "kept/month": len(kept) / n, "kept days": kept.days.mean(), "kept deg east": kept.east.mean(),
+            "breaks per 100 days": 100 * strong / days, "speed": speed, "place": (speed - 7.1) / (12.0 - 7.1),
+            "fast steps %": 100 * sum(r["jumps"][0] for r in mine) / sum(r["jumps"][1] for r in mine),
+            "same reversed": np.mean([r["reversed"] for r in mine]), "same with noise": np.mean([r["noisy"] for r in mine])}
+
+
+def real(out: Path, jobs: int, km: float, km_raw: float) -> None:
     done = each(one_month, [(m, a) for a in arms(km, km_raw).values() for m in MONTHS], jobs)
     pd.to_pickle({(m, n): done[m, a] for n, a in arms(km, km_raw).items() for m in MONTHS}, out / "real.pkl")
-    rows = {}
-    for n, a in arms(km, km_raw).items():
-        mine, life, strong, days = [done[m, a] for m in MONTHS], [], 0, 0.0
-        for r in mine:
-            s = r["steps"][~r["steps"].coasted].sort_values(["track_id", "time"])
-            east = ((s.groupby("track_id").lon.diff() + 180) % 360 - 180).groupby(s.track_id).sum()
-            g = s.groupby("track_id")
-            d = (g.time.max() - g.time.min()) / pd.Timedelta("1D")
-            life.append(pd.DataFrame({"days": d, "east": east}))
-            days += d.sum()
-            ends = r["events"][r["events"].kind == "lysis"].track_id
-            strong += int((g.amplitude.last().reindex(ends) >= 20).sum())
-        life = pd.concat(life)
-        kept = life[(life.days >= 2) & (life.east >= 40)]
-        speed = middle(pd.concat([r["moves"] for r in mine]))[1]
-        rows[n] = {"tracks/month": len(life) / 8, "kept/month": len(kept) / 8, "kept days": kept.days.mean(), "kept deg east": kept.east.mean(),
-                   "breaks per 100 days": 100 * strong / days, "speed": speed, "place": (speed - 7.1) / (12.0 - 7.1),
-                   "fast steps %": 100 * sum(r["jumps"][0] for r in mine) / sum(r["jumps"][1] for r in mine),
-                   "same reversed": np.mean([r["reversed"] for r in mine]), "same with noise": np.mean([r["noisy"] for r in mine])}
-    print(pd.DataFrame(rows).T.round(2).to_string())
+    print(pd.DataFrame({n: describe([done[m, a] for m in MONTHS]) for n, a in arms(km, km_raw).items()}).T.round(2).to_string())
 
 
 def main() -> None:
