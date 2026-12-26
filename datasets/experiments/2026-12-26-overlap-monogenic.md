@@ -28,3 +28,5 @@ Otherwise the zonal envelope stays. Reported without a mark: scenes, robustness,
 - of the recorded splits and mergers between tracks that follow a packet, the share between two different packets. These are links a user or a rule would have to refuse. A few are true mergers in the zoo.
 
 **Expected.** Overlap removes breaks where the peak jumps inside one envelope, not where the dip makes two lasting peaks. IDF1 should rise from 0.61 but stay below 0.85.
+
+**D, before any score:** the curve is flat again (620 tracks from 0 to 750 km, 601 at 1000, 500 at 2000, 268 at 4000 km), so `many` uses 1000 km.
