@@ -68,3 +68,5 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-26 — do the tracks move with the wave energy or with ridges and troughs? (in between: 9 m/s against 12 and 7; monogenic follows ridges, zonal the energy)](2026-12-26-energy-speed.md)
 - [2026-12-26 — can one energy rule carry a packet across a handover? (no: 9% of joins right on synthetic waves; a downstream patch at 20–25 m/s is real, but the old packet lives on)](2026-12-26-energy-handover.md)
 - [2026-12-26 — does energy smoothed over one wavelength give one patch per wavetrain? (no: 38 of 42 joins right but 74 of 140 wrong; as a filter on the links it looks useful, post hoc)](2026-12-26-wavelength-smoothing.md)
+- [2026-12-26 — does the smoothed-energy patch make a weaker link threshold worth using? (stopped before any day was tracked; no result)](2026-12-26-patch-link-test.md)
+- [2026-12-26 — can every ridge and trough maximum be followed hour by hour? (single maxima: median 3 h; motion vectors help across gaps, not hour to hour)](2026-12-26-follow-extrema.md)
