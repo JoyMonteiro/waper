@@ -32,6 +32,40 @@ The rule is used further only if A1, B1 and B3 hold. B2 says whether the patch i
 
 A track that is born when its neighbour's basin is cut in two gets a parent by construction; that is what B1's chance level does not remove, and why B3 is needed.
 
+## Artifacts
+
+`datasets/figures/2026-12-26-energy-handover/` (git-ignored): `score.txt`, `why_*.txt`, `tracks_10.png`, one pickle per scene and month. `scripts/energy_links_why.py` and `scripts/fig_energy_tracks.py` were
+written after the first results (post hoc).
+
 ## Findings
 
-Not run yet.
+**The rule fails and is not used. The downstream patch is real, but the old packet usually lives on: the energy spreads downstream, it is not handed over.**
+
+| Mark | Result | |
+|---|---|---|
+| A1: 80% of joins right | 9% (20 right, 205 wrong) | fails |
+| A2: better than the simpler rules (right − wrong) | −185; constant speed −77, no motion −81, "split" −274 | fails |
+| B1: ERA5 births with a parent above chance | 64% against 39% (97.5th percentile 44%) | passes |
+| B2: downstream energy after 72 h above chance | 10.8% of the peak, 5250 km east; chance 97.5th percentile 6.5% | passes |
+| B3: parents end sooner than others | 40% against 45% (difference −10 to 0) | fails |
+
+- **Why it fails (synthetic waves).** Tracing says where B's energy *would have been*, not whether it *was there*. The rule nearly always names the track that gave the most (96% of joins), but that track gave a median of 7% of
+  B's energy: new peaks mostly come from new sources and from waves that happen to add up. Only 20 of 446 births have a parent that gave half.
+- **The failure does not hang on the strict answer (post hoc).** Calling a parent true from 25% of the energy, 39% of joins are right with vectors and 67% with a constant speed.
+- **B1 alone would have misled.** A parent is easy to find because new peaks appear next to strong old ones: parents have a mean amplitude of 39 m/s, other tracks 31.
+- **The patch (post hoc).** 48 h after a peak it lies 4250 km east (10% of the peak's energy), after 72 h 5250 km, that is 20–25 m/s from the peak; none of 200 random shifts is as large. After 96 h it is no longer
+  distinguishable from chance. It is there when the track lives on for more than 72 h (11.9%, chance 8.3%). When the track ends within 48 h the sample is too small to tell (11.7%, chance 21.8%). In the synthetic waves
+  the largest value is 4%, below chance, at the near edge of the window.
+- **Overlay with the ridges and troughs** (`tracks_10.png`, 35–60°N, 9–23 October): by eye, many tracks stay with one ridge or trough for days; some cross to the next.
+- **Conjecture.** The "energy" patch of a tracked peak is too short to be a packet: it falls to a fifth within 1000 km on either side, while a ridge and a trough together span about 4200 km at wavenumber 6–7. A peak of this
+  field is then roughly one ridge or trough, and the patch downstream is the next member of the same wavetrain.
+
+**Limits.** The number of synthetic sources (3 a day) was chosen, not measured; more or fewer would change how many births have a parent. The synthetic waves have 0.9 births a day against 1.1 in ERA5.
+
+## Decisions
+
+None by Joy yet. The rule stops here. Candidate for the do-not-retry register: naming a parent by tracing energy back from a new peak.
+
+## Next
+
+Test the conjecture on the 182 pairs Joy has judged: smooth the energy over about one wavelength and see whether the packets Joy joins fall into one patch and those kept apart do not.

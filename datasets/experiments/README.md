@@ -66,3 +66,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-25 — does the three-vote triage hold on months it has not seen? 60 blind pairs, April–November 2024 (fails: 7 of 30 wrong where the votes agree, 6 of 30 where they do not)](2026-12-25-blind-pairs.md)
 - [2026-12-26 — do motion, or a second weaker threshold with memory, improve the wavetrain links? (motion: no; memory: steadier links, not better ones)](2026-12-26-link-memory-and-motion.md)
 - [2026-12-26 — do the tracks move with the wave energy or with ridges and troughs? (in between: 9 m/s against 12 and 7; monogenic follows ridges, zonal the energy)](2026-12-26-energy-speed.md)
+- [2026-12-26 — can one energy rule carry a packet across a handover? (no: 9% of joins right on synthetic waves; a downstream patch at 20–25 m/s is real, but the old packet lives on)](2026-12-26-energy-handover.md)
