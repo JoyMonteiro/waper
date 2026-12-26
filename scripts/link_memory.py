@@ -34,18 +34,22 @@ from waper.tracking.packets.tracker import track_packets
 STRONG, AROUND = 0.030, 12
 
 
+def field(now: pd.Timestamp, folder: str | None):
+    """v over the days tracked around a map, and the track that owns each cell and hour."""
+    if folder is None:
+        v = load(now)
+        return v, track_packets(v, config("total")).basins.values
+    month = f"{now:%Y-%m}"
+    v = load_v(REPO / f"datasets/era5_300hPa/1deg_hourly/v300_{now:%Y%m}.nc", start=f"{month}-12T00",
+               end=f"{month}-18T23", coarsen=None).load()
+    return v, pd.read_pickle(FIGURES / folder / "tracks.pkl")["total"].basins.values
+
+
 def day(job) -> None:
     now, here, folder, target = job
     if target.exists():
         return
-    if folder:
-        month = f"{now:%Y-%m}"
-        v = load_v(REPO / f"datasets/era5_300hPa/1deg_hourly/v300_{now:%Y%m}.nc", start=f"{month}-12T00",
-                   end=f"{month}-18T23", coarsen=None).load()
-        basins = pd.read_pickle(FIGURES / folder / "tracks.pkl")["total"].basins.values
-    else:
-        v = load(now)
-        basins = track_packets(v, config("total")).basins.values
+    v, basins = field(now, folder)
     k0 = int((now - pd.Timestamp(v.time.values[0])) / pd.Timedelta("1h"))
     lat, lon = v.latitude.values, v.longitude.values
 
@@ -65,17 +69,22 @@ def day(job) -> None:
     pd.DataFrame(rows, columns=["map", "hour", "a", "b", "weight"]).to_csv(target, index=False)
 
 
-def compute(out: Path) -> None:
-    (out / "links").mkdir(exist_ok=True)
-    packets, jobs = pd.read_csv(out / "packets.csv"), []
+def maps(out: Path) -> list[tuple]:
+    """Map hour, its packets, and the folder of saved tracks (None: track again) of the 22 judged maps."""
+    packets, found = pd.read_csv(out / "packets.csv"), []
     for now in DATES:
-        jobs.append((now, packets[packets["map"] == f"{now:%Y-%m-%d}"], None))
+        found.append((now, packets[packets["map"] == f"{now:%Y-%m-%d}"], None))
     for folder in EARLIER.values():
         hours = pd.read_csv(FIGURES / folder / "hours.csv", parse_dates=["time"]).rename(columns={"track": "packet"})
         for name in pd.read_csv(FIGURES / folder / "votes.csv")["map"].unique():
             now = pd.Timestamp(name) + pd.Timedelta("12h")
-            jobs.append((now, hours[hours.time == now][["packet", "lon", "lat"]], folder))
-    jobs = [(*j, out / "links" / f"{j[0]:%Y-%m-%d}.csv") for j in jobs]
+            found.append((now, hours[hours.time == now][["packet", "lon", "lat"]], folder))
+    return found
+
+
+def compute(out: Path) -> None:
+    (out / "links").mkdir(exist_ok=True)
+    jobs = [(*m, out / "links" / f"{m[0]:%Y-%m-%d}.csv") for m in maps(out)]
     with ProcessPoolExecutor(5) as workers:
         list(workers.map(day, jobs))
 
