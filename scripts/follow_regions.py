@@ -44,6 +44,8 @@ def regions(v, lat, cos):
             climb = np.where(ok[:, None], (near * np.sign(v) - z) / step, -1)
             up = climb > best
             best[up], to[up] = climb[up], there[up]
+            tied = ok[:, None] & (near == v) & (best == 0) & (there < to)  # one ridge, two equal cells
+            to[tied] = there[tied]
     to = to.ravel()
     while True:
         further = to[to]

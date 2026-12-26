@@ -39,4 +39,5 @@ the link across the valley is about 0.029, by the same arithmetic. A threshold l
 
 ## Findings
 
-Not run yet.
+**A first run is void for S01–S06** because of a bug in `follow_regions.regions`, found because all six failed at every threshold with exactly one wavetrain too many. The packets' axis (50°N) lies halfway between two
+grid rows, so every ridge had two exactly equal maxima and became two regions, a northern and a southern half. Equal neighbours now count as one maximum. No rule or mark changed. The whole test is run again.

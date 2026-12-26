@@ -1,6 +1,6 @@
 """Wavetrains from a graph of ridge and trough tracks, on the synthetic scenes.
 
-    PYTHONPATH=.:scripts python scripts/region_wavetrains.py check | test OUTDIR
+    PYTHONPATH=.:scripts python scripts/region_wavetrains.py check | test {main,others} RMS OUTDIR
 
 Test 2 of superpowers/plans/design/2026-12-26-ridge-trough-track-graph-design.md. Rules and marks:
 datasets/experiments/2026-12-26-region-wavetrains.md.
@@ -167,14 +167,15 @@ def case(task):
     from waper.evaluation.trackset import TrackSet
     from waper.synthetic.truth import Truth
 
-    label, rms = task
+    label, rms, part = task
     v, lat, lon, times, truth = scene(label, rms)
     p = prepare(v, lat, lon)
     inside = times[HALF : len(times) - HALF]
     truth = Truth(*(f[f.time.isin(inside)] for f in (truth.packets, truth.lineages, truth.events)))
     rows = []
-    for which, link, half, levels in (("main", 0, HALF, THRESHOLDS), ("at the hour", 0, 0, THRESHOLDS),
-                                      ("not per km", 1, HALF, CHANGES)):
+    variants = [("main", 0, HALF, THRESHOLDS)] if part == "main" else [
+        ("at the hour", 0, 0, THRESHOLDS), ("not per km", 1, HALF, CHANGES)]
+    for which, link, half, levels in variants:
         strength = averaged(p["hourly"][link], half)
         for level in levels:
             w = wavetrains(p, strength, level)
@@ -190,12 +191,12 @@ def case(task):
     return rows
 
 
-def test(out: Path):
+def test(part: str, rms: float, out: Path):
     out.mkdir(parents=True, exist_ok=True)
-    tasks = [(s, rms) for rms in (0.0, 6.0) for s in SCENES]
-    with ProcessPoolExecutor(4) as pool:
+    tasks = [(s, rms, part) for s in SCENES]
+    with ProcessPoolExecutor(3) as pool:
         t = pd.DataFrame([r for rows in pool.map(case, tasks) for r in rows])
-    t.to_csv(out / "scores.csv", index=False)
+    t.to_csv(out / f"scores_{part}_{rms:g}.csv", index=False)
     for (which, rms), g in t.groupby(["variant", "rms"], sort=False):
         table = g.pivot(index="scene", columns="level", values="passed").astype(bool).loc[SCENES]
         print(f"\n{which}, noise {rms} m/s: scenes passed of {len(table)}")
@@ -228,4 +229,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "check":
         verify()
     else:
-        test(Path(sys.argv[2]))
+        test(sys.argv[2], float(sys.argv[3]), Path(sys.argv[4]))
