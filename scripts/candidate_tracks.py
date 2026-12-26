@@ -372,6 +372,33 @@ def scenes(out: Path, jobs: int, km: float, km_raw: float) -> None:
         print(f"{n}: {judged - len(missed)}/{judged}; missed {'; '.join(missed)}")
 
 
+@dataclasses.dataclass(frozen=True)
+class Lasting(Arm):
+    """Post hoc: the same without tracks that last less than 24 h, stubs left by the cut at shared envelopes among them."""
+
+    def run(self, v):
+        out = super().run(v)
+        g = out.steps.groupby("track_id").time
+        keep = set((g.max() - g.min())[lambda d: d >= pd.Timedelta("24h")].index)
+        e = out.events
+        return dataclasses.replace(out, steps=out.steps[out.steps.track_id.isin(keep)],
+                                   events=e[e.track_id.isin(keep) & e.other_track_id.isin(keep)])
+
+
+def why(out: Path, jobs: int, km: float, km_raw: float) -> None:
+    """Post hoc. How many tracks are shorter than 24 h, and the zoo without them."""
+    from waper.evaluation.metrics import pool
+
+    real = pd.read_pickle(out / "real.pkl")
+    for n in arms(km, km_raw):
+        d = pd.concat([(g.max() - g.min()) / pd.Timedelta("1h") for m in MONTHS for g in [real[m, n]["steps"].groupby("track_id").time]])
+        print(f"ERA5 {n}: {len(d) / 8:.1f} tracks a month, below 24 h {100 * (d < 24).mean():.0f}%, a single step {100 * (d == 0).mean():.0f}%")
+    tries = {n: Lasting(**{f.name: getattr(a, f.name) for f in dataclasses.fields(Arm)}) for n, a in arms(km, km_raw).items()}
+    done = each(one_scene, [(f"zoo/{s}", a) for a in tries.values() for s in range(100)], jobs, 5)
+    got = {n: [done[f"zoo/{s}", a] for s in range(100)] for n, a in tries.items()}
+    print(pd.DataFrame({n: {k: pool(g)[k] for k in ("idf1", "track_pod", "track_far", "fragmentation", "n_missed")} for n, g in got.items()}).T.round(3).to_string())
+
+
 def shaken(task):
     from benchmarks.run import _scene
     from waper.evaluation.metamorphic import run_property
@@ -435,7 +462,7 @@ def real(out: Path, jobs: int, km: float, km_raw: float) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("check", "knee", "zoo", "scenes", "robust", "real"))
+    parser.add_argument("what", choices=("check", "knee", "zoo", "scenes", "robust", "real", "why"))
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--km", type=float)
@@ -448,7 +475,7 @@ def main() -> None:
     elif args.what == "knee":
         knee(args.out, args.jobs, args.raw)
     else:
-        {"zoo": zoo, "scenes": scenes, "robust": robust, "real": real}[args.what](args.out, args.jobs, args.km, args.km_raw)
+        {"zoo": zoo, "scenes": scenes, "robust": robust, "real": real, "why": why}[args.what](args.out, args.jobs, args.km, args.km_raw)
 
 
 if __name__ == "__main__":
