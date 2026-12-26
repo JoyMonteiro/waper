@@ -71,4 +71,4 @@ register of rejected approaches. Cross-link when a sweep backs an assessment.
 - [2026-12-26 — does the smoothed-energy patch make a weaker link threshold worth using? (stopped before any day was tracked; no result)](2026-12-26-patch-link-test.md)
 - [2026-12-26 — can every ridge and trough maximum be followed hour by hour? (single maxima: median 3 h; motion vectors help across gaps, not hour to hour)](2026-12-26-follow-extrema.md)
 - [2026-12-26 — can whole ridges and troughs be followed, where single maxima could not? (yes, 56% of hours in day-long tracks with no gaps bridged, against 29%; vectors do not help; bridging gaps of more than an hour or two is chance)](2026-12-26-follow-regions.md)
-- [2026-12-26-region-wavetrains.md](2026-12-26-region-wavetrains.md): test 2 of the track graph: one wavetrain per synthetic packet? Rules and marks fixed before the run
+- [2026-12-26 — do links between ridge and trough tracks give one wavetrain per packet? (no single threshold: a long wave needs 0.016 m/s per km or less, two packets with a half-deep valley need 0.032; flicker and handover work without noise)](2026-12-26-region-wavetrains.md)

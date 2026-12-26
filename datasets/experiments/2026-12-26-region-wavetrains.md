@@ -41,3 +41,41 @@ the link across the valley is about 0.029, by the same arithmetic. A threshold l
 
 **A first run is void for S01–S06** because of a bug in `follow_regions.regions`, found because all six failed at every threshold with exactly one wavetrain too many. The packets' axis (50°N) lies halfway between two
 grid rows, so every ridge had two exactly equal maxima and became two regions, a northern and a southern half. Equal neighbours now count as one maximum. No rule or mark changed. The whole test is run again.
+
+**Missed, as expected: no single threshold passes all 25 scenes.** Single packets become one wavetrain that moves with its energy. But a threshold low enough for a long wave joins two packets.
+
+| Scenes, no added noise | Thresholds at which all of them pass (m/s per km) |
+|---|---|
+| S01–S03, S05, S06 (one packet) | 0.004–0.030 |
+| S04 (one long wave) | 0.004–0.016 |
+| S07, all ten (flicker) | 0.004–0.028 |
+| S13, all nine (two packets) | 0.032 only |
+
+- **The most scenes passed at one threshold is 22 of 25**, at 0.028 (chosen after the fact). It misses S04 and the 50% valleys at separations 1.5 and 2.
+  The envelope tracker's committed scorecard has 17 of the same 25, on its own 2.5°, 6-hourly grid: it misses S04 and seven of the S07, and passes all nine S13.
+- **Handover works without noise.** In S01 the ridges move at 8 m/s and the energy at 25; the wavetrain follows the energy to within 1% for thresholds up to 0.030.
+- **One wavetrain over 180° of longitude:** only at 0.004 (at most 23% of a scene's hours).
+
+### Why (no mark)
+
+- **Wavelength (mechanism, tested).** With the wind change in m/s, not divided by distance, S04 passes up to 48 m/s, the same as S01. All single packets then pass from 8 to 44 m/s.
+  But the 50% valleys at separations 1.5 and 2 then pass at no threshold, and the best total is 21 of 25.
+- **Two-day sum.** With links at the hour itself, S13 passes at 0.030–0.036 and S01–S03, S05, S06 up to 0.032, so the sum does blur the valley. But flicker then breaks wavetrains: the S07 scenes with depth 0.8 pass only
+  up to 0.008. The sum that repairs flicker also fills in the valley. S04 (up to 0.018) still conflicts with S13.
+
+### With noise of 6 m/s (one seed, no mark)
+
+No threshold passes any of S01–S06; S07 and S13 have fewer bars. Usually there is an extra wavetrain, and the centre is 5–9° off (bar 5°). At 0.024 the packet is still found in 92–100% of hours, except S04 (never), but in
+S01 and S03 it breaks into two or three pieces and the speed is 13% and 41% off. The envelope tracker has not been run on these scenes with noise, so this is not a comparison.
+
+### Test 1 with the tie fixed
+
+10 of the 168 ERA5 hours had a tie. The shares of hours in tracks of 24 h or more are 55.9, 61.4 and 77.8% with 0, 1 and 11 missing hours allowed (before: 55.9, 61.3, 77.8).
+
+## Decisions
+
+None by Joy yet. By the rule fixed beforehand, the design stops here; tests 3 to 5 are not run.
+
+## Next
+
+For Joy: whether a train whose wind drops by half in the middle is one wavetrain or two. The S13 bar says two. On ERA5 maps Joy has joined several envelope peaks into one wavetrain. How deep those valleys were has not been measured.

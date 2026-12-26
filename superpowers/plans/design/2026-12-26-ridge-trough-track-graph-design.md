@@ -2,7 +2,8 @@
 
 **Status:** approved by Joy on 2026-12-26 with the marks below, as a trial in `scripts/`. The rule against building Design B's
 union graph is lifted for this trial only. The package, its defaults and Gate G2 (failed) stay as they are.
-Results: `datasets/experiments/2026-12-26-follow-regions.md` (test 1).
+Results: `datasets/experiments/2026-12-26-follow-regions.md` (test 1: passed without vectors; gaps then cut to one missing hour, agreed by Joy) and
+`2026-12-26-region-wavetrains.md` (test 2: **missed**, so the design stops here).
 
 **Idea.** Follow every ridge and trough, however weak. Link neighbouring tracks, and let each link add up over two days.
 Only then decide, with one threshold, which tracks form a wavetrain. Noise is short-lived, so its links stay weak without
