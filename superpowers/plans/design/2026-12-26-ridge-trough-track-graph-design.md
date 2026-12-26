@@ -1,7 +1,8 @@
 # Wavetrains from a graph of ridge and trough tracks
 
-**Status:** proposal for Joy's review, 2026-12-26. Nothing is built. If approved, it is a trial in `scripts/`; the package,
-its defaults and Gate G2 (failed) stay as they are.
+**Status:** approved by Joy on 2026-12-26 with the marks below, as a trial in `scripts/`. The rule against building Design B's
+union graph is lifted for this trial only. The package, its defaults and Gate G2 (failed) stay as they are.
+Results: `datasets/experiments/2026-12-26-follow-regions.md` (test 1).
 
 **Idea.** Follow every ridge and trough, however weak. Link neighbouring tracks, and let each link add up over two days.
 Only then decide, with one threshold, which tracks form a wavetrain. Noise is short-lived, so its links stay weak without
@@ -59,7 +60,7 @@ The 90% and 60% are my judgement, not derived. If other days' vectors do as well
 - **Late joining.** A new ridge has only about half its link strength in its first hour.
 - **What to join may stay hard.** On the blind pairs, distance alone ranked as well as the gradient.
 
-## Decisions for Joy
+## Decisions for Joy (both agreed, 2026-12-26)
 
 1. Lift the rule "do not build Design B's union graph" for this trial. Here whole tracks are the nodes, and a wavetrain is
    never everything connected over the whole run.
