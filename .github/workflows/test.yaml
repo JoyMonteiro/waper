@@ -7,9 +7,8 @@ name: Test Python Package
 # package. There is no test-runner wrapper; these are the same commands a
 # contributor runs locally (see CONTRIBUTING.md).
 #
-# Slow tests are deselected: they load `datasets/forecast_bust_hourly.nc` and
-# `datasets/v_winds_300mb_nh_2022_2023.nc`, which are gitignored data files not
-# present on a fresh checkout.
+# Slow tests run in their own job. Those that load a gitignored data file skip
+# themselves on a fresh checkout; the synthetic scenes and baselines do run.
 
 on:
   push:
@@ -78,12 +77,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libgl1 libglx-mesa0 libxrender1 libxcursor1 libxft2 libxinerama1
+            libgl1 libglx-mesa0 libxrender1 libxcursor1 libxft2 libxinerama1 \
+            libfftw3-dev
 
+      # `packets` builds SHTns from source against FFTW. Without it the packet
+      # tracker's tests skip.
       - name: Install package
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+          python -m pip install -e ".[dev,packets]"
 
       - name: Run test suite
         env:
@@ -100,3 +102,32 @@ jobs:
           name: coverage-xml-${{ matrix.python-version }}
           path: coverage-${{ matrix.python-version }}.xml
           if-no-files-found: warn
+
+  slow_tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libglx-mesa0 libxrender1 libxcursor1 libxft2 libxinerama1 \
+            libfftw3-dev
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,packets]"
+
+      - name: Run slow tests
+        env:
+          PYVISTA_OFF_SCREEN: "true"
+        run: pytest -m slow -ra
