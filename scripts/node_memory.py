@@ -80,7 +80,7 @@ def follow(points: pd.DataFrame, step: int) -> dict:
             continue
         o = by[h + step]
         d = km(g.lon.values[:, None], g.lat.values[:, None], o.lon.values, o.lat.values)
-        d[g.kind.values[:, None] != o.kind.values] = np.inf
+        d[g.kind.to_numpy(str)[:, None] != o.kind.to_numpy(str)] = np.inf
         for i, j in enumerate(d.argmin(1)):
             if d[i, j] <= STEP_KM:
                 found[h, g.point.iloc[i]] = (h + step, o.point.iloc[j])
@@ -132,7 +132,7 @@ def score(out: Path) -> None:
     if not (base == pairs.graph).all():
         raise ValueError("the label is not reproduced")
     count = {(level, x): joins(links, pairs, lambda w, x=x: w[AROUND] >= x) for level, links in single.items()
-             for x in np.round(np.arange(0.015, 0.0451, 0.001), 3)}
+             for x in np.round(np.arange(0.015, 0.0451, 0.001), 3).tolist()}
     frontier = [((on & joy).sum(), (on & ~joy).sum(), key) for key, on in count.items()]
 
     def line(name, on):
@@ -155,7 +155,7 @@ def score(out: Path) -> None:
                 line(f"keep {keep}, {reach:2d} h, links held",
                      joins(links, pairs, lambda w, s=sides: held(w, 0.020, 2, s)))
 
-    print("\\nbreaks of 1-2 h in links that reach 0.030 with points of 20 m/s")
+    print("\nbreaks of 1-2 h in links that reach 0.030 with points of 20 m/s")
     gaps = []
     for key, row in single[20].items():
         on = np.flatnonzero(row >= STRONG)
