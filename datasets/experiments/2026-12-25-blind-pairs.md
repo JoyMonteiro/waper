@@ -38,4 +38,32 @@ If the earlier rates hold, about 1 against 8 wrong pairs are expected. Thirty pa
 
 ## Findings
 
-The 16 maps hold 451 pairs: 274 agreed (61%) and 177 disputed, so mark 3 is met. The rest waits for Joy's judgements.
+The 16 maps hold 451 pairs: 274 agreed (61%) and 177 disputed, so mark 3 is met. 
+
+### The triage fails: agreement of the votes says nothing about whether the label is right
+
+| Mark | Result | |
+|---|---|---|
+| 1. wrong more often where disputed | 6 of 30 disputed, 7 of 30 agreed (Fisher p = 0.73) | fails |
+| 2. at most 2 of 30 agreed pairs wrong | 7 of 30 (95%: 10–42%) | fails |
+| 3. at least half agreed | 61% | met |
+
+With the three "no-ish" pairs left out or counted as yes, marks 1 and 2 fail in the same way. In 6 of the 9 missed joins all three votes say "not the same", so the misses sit in the agreed pile.
+
+### The label misses most of Joy's joins here
+
+- It finds 4 of 13 yes pairs and joins 4 of 47 no pairs (18 of 29 and 4 of 93 on the earlier maps). Weighted by pile size it is wrong on 22% of all pairs (8–36%, whole maps resampled):
+  16% missed, 6% wrongly joined.
+- Joy joins about 21% of pairs here and joined 24% before, so the new polar map did not visibly change how readily Joy joins.
+- **Why (post hoc, `gaps.txt`):** for 7 of the 9 missed pairs a chain exists at 0.018–0.029 m/s per km, below the 0.030 threshold. The other two both involve packet 3 on 25 August, which has no
+  ridge or trough of 20 m/s or more. Lowering the threshold to 0.020 finds 10 of 13 and wrongly joins 14 of 47.
+- Distance alone ranks these pairs as well as the gradient does (a yes pair ranks above a no pair 77% and 78% of the time).
+- Letting the chain pass through peaks that live less than 24 h changes one pair; dropping the clustering of extrema does not help (5 of 13, 4 of 47).
+
+## Decisions
+
+None by Joy yet. The three votes should not be used to decide which labels need no check.
+
+## Next
+
+See `2026-12-26-link-memory-and-motion.md`.

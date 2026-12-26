@@ -66,3 +66,4 @@ out" item here so nobody has to read the full daily history to avoid a known dea
   November 2024: the total band splits what Joy reads as one wavetrain into several tracks
 - [2026-12-25](2026-12-25.md) — Joy groups the peaks of October 2024 into wavetrains; the graph label misses part of them because a long
   meridional ridge is one graph point (a known problem)
+- [2026-12-26](2026-12-26.md) — Joy judges 60 blind pairs on 16 new days; the 0.030 label misses 9 of the 13 joins
