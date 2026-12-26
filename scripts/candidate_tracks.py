@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 from concurrent.futures import ProcessPoolExecutor
+from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
@@ -228,6 +229,7 @@ def raw(arm: Arm) -> Arm:
     return dataclasses.replace(arm, base=dataclasses.replace(arm.base, waper_config=c))
 
 
+@cache  # two configs built alike are not equal, so the same objects must serve as keys
 def arms(km: float, km_raw: float) -> dict[str, Arm]:
     return {a: Arm(a, km) for a in ARMS} | {"many, raw": raw(Arm("many", km_raw))}
 
