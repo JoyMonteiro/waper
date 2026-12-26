@@ -1,0 +1,45 @@
+# 2026-12-26: is linking envelopes by overlap, with many candidate tracks, more reliable than linking peaks by position?
+
+**Written and committed before the first run on any benchmark scene or on ERA5.** Only made-up blobs were run before (`check`).
+
+## Question
+
+Joy (2026-12-26): all we care about for now is tracking envelopes, as in Souders et al. (2014) or Ghinassi et al. (2018). Which packets belong together is decided later, by a user who filters tracks in a GUI;
+thresholds only make sense for statistics (Pandey et al. 2020). On overlap linking: *"But draw multiple tracks from each envelope to another like vasangkar -- that is what makes the tracking robust there"*.
+
+## Setup
+
+Field, smoothing, floor (14 m/s) and maxima are those of `Waper.track_packets` with the zonal envelope (wavenumbers 3-11), the field nearest to Souders' and the one that moved with the energy in
+`2026-12-26-energy-speed.md`. An envelope is a maximum and the pixels of at least 14 m/s that climb to it. Only the linking differs (`scripts/candidate_tracks.py`):
+
+- **position** (now): each peak goes to the track whose expected position is nearest.
+- **single**: each envelope continues the track with which it shares most area, if that is at least half of the smaller of the two (the 50% of Souders et al., who do not say of which). One to one.
+- **many** (after Valsangkar et al. 2019, sections 2.3 and 2.4):
+  1. Two envelopes 6 h apart are linked if they share at least half of the smaller one's area. Any number of links per envelope.
+  2. Every route along the links that lasts 24 h is a candidate track.
+  3. Candidates whose root-mean-square distance over those 24 h is at most D are one group (single linkage). The strongest envelope of the group gives its position.
+  4. A group continues as the group 6 h later with which it shares most candidates. What is left over starts or ends a track.
+
+  At the end, a track must once have reached the persistence that `position` needs to start one (5 m/s), and an envelope claimed twice goes to the older track.
+
+**Differences from the paper.** Overlap replaces optical flow, because vectors did not help from step to step (`2026-12-26-follow-regions.md`). The window is 24 h, not 54 h: it is our smoothing length, and half of the zoo's packets
+are scored for less than 36 h. A continuation is one to one, because the scores need one track per packet; the paper keeps every path through the graph of groups. **A track shorter than 24 h cannot exist in `many`**, which costs it short packets.
+
+**D is taken from a curve, as in the paper, before any score is seen:** number of ERA5 tracks (NH, April-November 2024, 6-hourly) for D = 0 to 4000 km in steps of 250; the knee is the point farthest below the straight line from the first
+to the last point. The paper finds a flat part beyond the knee. If there is none here, that is reported.
+
+## Marks
+
+`many` is worth using only if all four hold against `position`, and if it also beats `single` in mark 1 (otherwise the simpler one is used, if it passes):
+
+1. **Zoo** (development seeds 0-99): IDF1 higher, 95% interval of the difference (seeds resampled) above zero; POD not lower and FAR not higher by more than 0.01.
+2. **Judged scenes** with a 6 h step: at least as many meet their bars.
+3. **Robustness** on the 13 metamorphic scenes: mean agreement not lower for 1 m/s noise (M1), time reversed (M5) and the middle half alone (M6).
+4. **ERA5**: fewer breaks per 100 tracked days, a break being an end at 20 m/s or more that is not a merger; and the tracks still move with the energy, place at least 0.75 on the scale of `2026-12-26-energy-speed.md`.
+
+The bars of the reset plan are not changed. Reported without a mark: D 500 km lower and higher, a 48 h window, Souders' filters (2 days, 40 degrees east) on ERA5, and ERA5 with time reversed and with noise.
+
+**Expected.** Between 6 h steps an envelope moves a few hundred km and is a few thousand km wide, so all three should make mostly the same links. They should differ where a peak jumps inside its envelope or two peaks flicker.
+A gain should show as fewer surplus tracks. The risk is that `many` groups two packets close together (S13).
+
+**Limits known now.** Mark 4 is partly built in: overlap can hardly end a strong envelope without calling it a merger. Marks 1-3 do not have this problem.
