@@ -35,10 +35,28 @@ shares most area with the other. Overlap: shared area over the area of both toge
 
 **Not tested:** how many of these cuts come from taking the envelope along latitude circles, which Souders et al. gave as the reason for wrong splits at broad ridges.
 
+**Impossible jumps, after the movies** (`scripts/impossible_jumps.py`, `jumps.txt`; October 2024, 6-hourly). Joy: *"clearly, how we track is itself an issue, given how much tracks jump meridionally as well as move westward. neither of this happens, so
+clearly the tracking is merging different wavepackets"*. A step is impossible if the track goes more than 500 km west or more than 1000 km north or south in 6 h. The label changed peaks if there was a maximum within 500 km of the new place one step
+before, or within 500 km of the old place one step after.
+
+| | position | one-to-one overlap | many candidates |
+|---|---|---|---|
+| zonal: impossible steps | 6 of 631 | 21 of 614 (movie) | 28 of 693 |
+| ... tracks of 24 h or more with one | 6 of 30 | 11 of 31 | 10 of 30 |
+| ... two peaks were there at once | 1 | 11 | 17 |
+| monogenic: impossible steps | 9 of 758 | 33 of 767 | 36 of 852 (movie) |
+| ... tracks of 24 h or more with one | 7 of 36 | 15 of 38 | 15 of 42 |
+| ... two peaks were there at once | 0 | 11 | 19 |
+
+- **Overlap makes three to five times as many impossible steps as linking by position,** which has a speed limit. In a third to a half of them (11 of 33 to 17 of 28) the label demonstrably went from one peak to another that existed beside it.
+- In the rest one maximum vanished and another appeared elsewhere in the same region. Whether those are two packets is not shown. Maxima below 2.5 m/s of persistence are not seen here.
+- **Correction to `2026-12-26-candidate-tracks.md` and `2026-12-26-overlap-monogenic.md`:** the drop in breaks per 100 days that overlap gave on ERA5 (1.48 to 0.37 zonal) is partly bought with such jumps. The recommendation of one-to-one overlap for continuing
+  a track is withdrawn. The benchmark did not show this; a count of impossible steps belongs beside its scores.
+
 ## Decisions
 
 None.
 
 ## Next
 
-Treat a vanished piece as absorbed, not ended: record who took over its area. Compare the number of pieces that vanish per day for the envelope along streamlines, if Joy approves u and the transform.
+Continue a track only to a peak that energy could have reached; record overlap as a connection, never as a continuation. Treat a vanished piece as absorbed, not ended: record who took over its area. Compare the number of pieces that vanish per day for the envelope along streamlines, if Joy approves u and the transform.
