@@ -67,3 +67,5 @@ out" item here so nobody has to read the full daily history to avoid a known dea
 - [2026-12-25](2026-12-25.md) — Joy groups the peaks of October 2024 into wavetrains; the graph label misses part of them because a long
   meridional ridge is one graph point (a known problem)
 - [2026-12-26](2026-12-26.md) — Joy judges 60 blind pairs on 16 new days; the 0.030 label misses 9 of the 13 joins
+- [2026-12-27](2026-12-27.md) — Joy keeps both envelopes until 2-3 years of data are seen, and is wary of the envelope along latitude
+  circles, which Souders et al. discarded
