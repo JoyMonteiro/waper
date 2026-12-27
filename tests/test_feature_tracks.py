@@ -7,6 +7,7 @@ from shapely.geometry import box
 from waper.interface.api import Waper
 from waper.tracking.feature_tracks import (
     Feature,
+    TrackStep,
     extract_features,
     feature_overlap,
     feature_tracks_to_dataframe,
@@ -172,3 +173,27 @@ def test_feature_tracks_are_continuous_on_real_data():
     tracks = track_features(fb, max_recover_steps=2, lat_bounds=(20.0, 80.0))
     # at least one feature is tracked across several steps (not all singletons)
     assert max(len(t.steps) for t in tracks) >= 5
+
+
+def test_track_step_carries_cluster_id():
+    fb = [[_feat(0, "max", 0)], [_feat(1, "max", 4)]]
+    fb[0][0].cluster_id = 7
+    fb[1][0].cluster_id = 9
+    tracks = track_features(fb)
+    assert [s.cluster_id for s in tracks[0].steps] == [7, 9]
+
+
+def test_track_step_cluster_id_defaults_to_minus_one():
+    # Constructed without the field: existing call sites must keep working.
+    step = TrackStep(time=0, lon=1.0, lat=2.0, scalar=3.0,
+                     node_type="max", recovered=False)
+    assert step.cluster_id == -1
+
+
+def test_dataframe_has_cluster_id_column():
+    fb = [[_feat(0, "max", 0)], [_feat(1, "max", 4)]]
+    fb[0][0].cluster_id = 7
+    fb[1][0].cluster_id = 9
+    df = feature_tracks_to_dataframe(track_features(fb))
+    assert list(df.columns)[-1] == "cluster_id"
+    assert df["cluster_id"].tolist() == [7, 9]

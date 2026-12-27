@@ -64,3 +64,6 @@ zimin_comparison_plots/
 # Editor / tooling scratch
 *.chat
 .ipynb_checkpoints/
+
+# brainstorming mockups
+.superpowers/

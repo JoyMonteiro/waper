@@ -58,7 +58,9 @@ dependencies = [
     "shapely >= 1.8",
     "rasterio >= 1.3",
     "pyproj >= 3.4",
-    "cartopy >= 0.21",
+    # geoviews 1.15, the last release for Python 3.11, breaks with cartopy 0.26 (KeyError: 'lon_0').
+    "cartopy >= 0.21, < 0.26; python_version < '3.12'",
+    "cartopy >= 0.21; python_version >= '3.12'",
     "matplotlib >= 3.6",
     "tqdm >= 4.64",
     "pyarrow",
@@ -74,6 +76,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Spherical harmonics for packet tracking. Builds from source and needs FFTW:
+# conda install -c conda-forge fftw
+packets = ["shtns >= 3.8"]
 dev = ["pytest >= 7.0", "pytest-cov", "mypy", "ruff", "nbstripout"]
 # Docs toolchain. `quarto` itself is not a Python package: install it separately
 # (https://quarto.org/docs/get-started/), or let the CI action do it.
@@ -179,7 +184,8 @@ no_implicit_optional = true
 show_error_codes = true
 
 [tool.setuptools]
-packages=["waper", "waper.identification", "waper.tracking", "waper.interface", "waper.io"]
+packages=["waper", "waper.identification", "waper.tracking", "waper.interface", "waper.io",
+          "waper.synthetic", "waper.evaluation", "waper.tracking.packets"]
 
 # A list of all of the optional dependencies, some of which are included in the
 # below `extras`. They can be opted into by apps.

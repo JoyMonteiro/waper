@@ -4,6 +4,30 @@ from scipy.ndimage import maximum_filter, minimum_filter
 from .utils import get_vtk_object_from_data_array
 
 
+def _closed_mesh(scalar_values, scalar_name, longitudes, latitudes):
+    """Mesh of the field at its own longitudes, joined where a global grid wraps.
+
+    The last column is connected to the first by an extra cell in each row. No point is added, so
+    each grid point, and each extremum, exists once. A regional field is left open.
+    """
+    longitudes, latitudes = np.asarray(longitudes), np.asarray(latitudes)
+    mesh = get_vtk_object_from_data_array(scalar_values, longitudes, latitudes, scalar_name)
+    n = len(longitudes)
+    spacing = abs(float(longitudes[-1]) - float(longitudes[0])) / max(n - 1, 1)
+    if n < 3 or abs(spacing * n - 360.0) > spacing / 2:
+        return mesh
+
+    faces = mesh.faces.reshape(-1, 5)
+    # the last cell of each row joins columns n-2 and n-1; move it one column on
+    last = faces[n - 2 :: n - 1].copy()
+    row, column = np.divmod(last[:, 1:], n)
+    last[:, 1:] = row * n + (column + 1) % n
+    mesh.clear_cell_data()
+    mesh.faces = np.vstack([faces, last]).ravel()
+    mesh.cell_data[f"{scalar_name} Cell Value"] = mesh.point_data_to_cell_data()[scalar_name]
+    return mesh
+
+
 def add_maxima_data(scalar_values, scalar_name, longitudes, latitudes):
     """Identify maxima in scalar field
 
@@ -16,9 +40,7 @@ def add_maxima_data(scalar_values, scalar_name, longitudes, latitudes):
     Returns:
         pv.PolyData: vtk object containing the scalar data and maxima
     """
-    lons = np.linspace(0, 360, len(longitudes))
-    lats = latitudes
-    grid_vtk = get_vtk_object_from_data_array(scalar_values, lons, lats, scalar_name)
+    grid_vtk = _closed_mesh(scalar_values, scalar_name, longitudes, latitudes)
 
     numpy_data = scalar_values.values
     r, c = numpy_data.shape
@@ -49,9 +71,7 @@ def add_minima_data(scalar_values, scalar_name, longitudes, latitudes):
     Returns:
         pv.PolyData: vtk object containing the scalar data and minima
     """
-    lons = np.linspace(0, 360, len(longitudes))
-    lats = latitudes
-    grid_vtk = get_vtk_object_from_data_array(scalar_values, lons, lats, scalar_name)
+    grid_vtk = _closed_mesh(scalar_values, scalar_name, longitudes, latitudes)
 
     numpy_data = scalar_values.values
     r, c = numpy_data.shape

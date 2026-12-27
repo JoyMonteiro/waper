@@ -18,6 +18,8 @@ from xarray import DataArray
 
 from ..identification import max_min, rwp_graph, topology, utils
 from ..tracking import rwp_polygon, tracking_graph
+from ..tracking.packets import PacketTracks
+from ..tracking.packets import track_packets as _track_packets
 from .visualization import (
     _plot_clusters,
     _plot_graph,
@@ -53,6 +55,17 @@ class WaperConfig:
     ``track_weight_threshold`` is the minimum envelope-overlap weight in (0, 1]
     a tracking edge must carry. It defaults to ``None``, which **disables** the
     overlap gate — the weight has not been calibrated, so distance alone decides.
+
+    The settings of :meth:`Waper.track_packets` are independent of all of the above except
+    ``hemisphere`` and the latitude bound nearest the equator:
+
+    * ``marker_floor`` and ``marker_persistence`` (m/s of smoothed amplitude) are the least
+      amplitude of a packet marker and its least height above the saddle to a stronger one.
+      A marker of an existing track may go down to ``marker_persistence_keep``.
+    * ``marker_lat_max`` keeps markers off the polar cap, where flow across the pole looks like a
+      strong wave.
+    * ``link_vmax`` (m/s) and ``link_r0_km`` say how far from its expected position a track may
+      find its next marker, and ``max_gap_hours`` how long it goes on without one.
 
     The ``vtk_*_label`` fields name the point-data arrays WAPER attaches to the
     VTK mesh, and are not read from the input dataset.
@@ -91,9 +104,29 @@ class WaperConfig:
     energy_radius_km: float = 500.0
     lat_gate: float = 15.0
 
+    # --- packet tracks (``Waper.track_packets``) ---
+    amplitude_field: str = "monogenic"  # "monogenic" | "zimin_zonal"
+    monogenic_wavenumbers: tuple[int, int] = (4, 24)  # total wavenumbers
+    monogenic_truncation: int = 42
+    envelope_wavenumbers: tuple[int, int] = (3, 11)  # zonal wavenumbers, zimin_zonal only
+    spatial_smoothing: str = "t21"  # "t<N>" | "gaussian" | "none"
+    smoothing_hours: float = 24.0
+    marker_floor: float = 14.0  # m/s; lower it for subtropical packets
+    marker_persistence: float = 5.0  # m/s
+    marker_persistence_keep: float | None = None  # None: half of marker_persistence
+    marker_lat_max: float = 75.0  # degrees from the equator
+    link_vmax: float = 60.0  # m/s
+    link_r0_km: float = 500.0
+    max_gap_hours: float = 12.0
+
     vtk_latitude_label: str = "Latitude"
     vtk_longitude_label: str = "Longitude"
     vtk_region_label: str = "RegionId"
+
+    def __post_init__(self) -> None:
+        for name in ("monogenic_wavenumbers", "envelope_wavenumbers"):
+            low, high = getattr(self, name)  # YAML has lists, not tuples
+            object.__setattr__(self, name, (int(low), int(high)))
 
     def to_yaml(self, path: str | Path | None = None) -> str:
         """Serialise this configuration to YAML.
@@ -473,9 +506,9 @@ class Waper:
     def from_config(cls, data_array, config: WaperConfig) -> "Waper":
         """Construct from a :class:`WaperConfig`, reaching every field.
 
-        ``__init__`` exposes 18 of the config's 25 fields as keyword arguments;
-        ``hemisphere``, ``hull_method``, ``energy_radius_km`` and the clustering
-        parameters are not among them. This is the way to set those — and the way
+        ``__init__`` exposes 18 of the config's fields as keyword arguments;
+        ``hemisphere``, ``hull_method``, ``energy_radius_km``, the clustering
+        parameters and those of :meth:`track_packets` are not among them. This is the way to set those — and the way
         to run from a config file:
 
         >>> waper = Waper.from_config(ds, WaperConfig.from_yaml("run.yaml"))
@@ -553,6 +586,21 @@ class Waper:
             self._config.track_pruning_threshold,
             weight_threshold=self._config.track_weight_threshold,
         )
+
+    def track_packets(self) -> PacketTracks:
+        """Track wave packets as maxima of an amplitude field that move with the energy.
+
+        Independent of :meth:`identify_rwps` and :meth:`track_rwps`: it needs only the input
+        field. The default amplitude field needs SHTns and data from the equator to the pole.
+
+        Returns:
+            The tracks, their merges and splits, the basin map and the amplitude field.
+        """
+        c = self._config
+        v = self.data_array[c.scalar_name].rename({
+            old: new for old, new in ((c.time_label, "time"), (c.latitude_label, "latitude"),
+                                      (c.longitude_label, "longitude")) if old != new})
+        return _track_packets(v, c)
 
     def plot_clusters(self, time_index, projection=None):
         """Plot the clustered maxima and minima for one timestep.
