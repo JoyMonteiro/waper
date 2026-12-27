@@ -48,7 +48,7 @@ before, or within 500 km of the old place one step after.
 | ... tracks of 24 h or more with one | 7 of 36 | 15 of 38 | 15 of 42 |
 | ... two peaks were there at once | 0 | 11 | 19 |
 
-- **Overlap makes three to five times as many impossible steps as linking by position,** which has a speed limit. In a third to a half of them (11 of 33 to 17 of 28) the label demonstrably went from one peak to another that existed beside it.
+- **Overlap makes three to five times as many impossible steps as linking by position,** which has a speed limit. In a third to three fifths of them (11 of 33 to 17 of 28) the label demonstrably went from one peak to another that existed beside it.
 - In the rest one maximum vanished and another appeared elsewhere in the same region. Whether those are two packets is not shown. Maxima below 2.5 m/s of persistence are not seen here.
 - **Correction to `2026-12-26-candidate-tracks.md` and `2026-12-26-overlap-monogenic.md`:** the drop in breaks per 100 days that overlap gave on ERA5 (1.48 to 0.37 zonal) is partly bought with such jumps. The recommendation of one-to-one overlap for continuing
   a track is withdrawn. The benchmark did not show this; a count of impossible steps belongs beside its scores.
